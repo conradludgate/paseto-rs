@@ -48,7 +48,7 @@ impl LocalKey {
         let ak = secret!(kdf::<U48>(&self.0, b"paseto-auth-key-for-aead", nonce));
 
         let cipher = ctr::Ctr64BE::<aes::Aes256>::new(&ek, &n2);
-        let mac = hmac::Hmac::new_from_slice(&*ak).expect("key should be valid");
+        let mac = hmac::Hmac::new_from_slice(&ak).expect("key should be valid");
         (cipher, mac)
     }
 }
