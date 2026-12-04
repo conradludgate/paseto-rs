@@ -155,8 +155,7 @@ public_roundtrip_test!(public_roundtrip_v4, paseto_v4::core::V4, aad);
 public_roundtrip_test!(public_roundtrip_v4_sodium, paseto_v4_sodium::core::V4, aad);
 // ML-DSA-87 signing is ~5-10ms.
 public_roundtrip_test!(public_roundtrip_v5, paseto_v5::core::V5, aad, cases = 32);
-// SLH-DSA-SHA2-128s signing is ~1-3s.
-public_roundtrip_test!(public_roundtrip_v6, paseto_v6::core::V6, aad, cases = 2);
+public_roundtrip_test!(public_roundtrip_v6, paseto_v6::core::V6, aad, cases = 32);
 
 fn local_wire_roundtrip<V>(
     claims: Vec<u8>,
@@ -327,7 +326,7 @@ wire_roundtrip_test!(
     wire_public_v6,
     public_wire_roundtrip::<paseto_v6::core::V6>,
     aad,
-    cases = 2
+    cases = 32
 );
 
 /// Locate the payload and footer regions in a serialized PASETO.
@@ -544,7 +543,7 @@ tamper_test!(
     tamper_public_v6,
     public_tamper::<paseto_v6::core::V6>,
     aad,
-    cases = 2
+    cases = 32
 );
 
 fn local_cross_impl<VA, VB>(
@@ -736,7 +735,6 @@ keytext_secret_test!(
     cases = 64
 );
 keytext_secret_test!(keytext_secret_v5, paseto_v5::core::V5, cases = 32);
-// SLH-DSA-SHA2-128s keygen is fast (~milliseconds), but signing isn't.
 keytext_secret_test!(keytext_secret_v6, paseto_v6::core::V6, cases = 32);
 
 fn keyid_deterministic<V, K>(key: Key<V, K>) -> Result<(), TestCaseError>

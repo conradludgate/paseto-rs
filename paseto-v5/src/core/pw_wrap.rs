@@ -33,7 +33,7 @@ fn wrap_keys(
     let ak = secret!(kdf(key_bytes, 0xFE));
 
     let cipher = ctr::Ctr64BE::<aes::Aes256>::new(&ek, (&prefix.nonce).into());
-    let mac = hmac::Hmac::new_from_slice(&*ak).expect("key should be valid");
+    let mac = hmac::Hmac::new_from_slice(&ak).expect("key should be valid");
     (cipher, mac)
 }
 

@@ -22,7 +22,7 @@ impl LocalKey {
         let ak = secret!(kdf::<U32>(&self.0, &[0x81], nonce));
 
         let cipher = XChaCha20::new(&ek, &n2);
-        let mac = blake2::Blake2bMac::new_from_slice(&*ak).expect("key should be valid");
+        let mac = blake2::Blake2bMac::new_from_slice(&ak).expect("key should be valid");
         (cipher, mac)
     }
 }

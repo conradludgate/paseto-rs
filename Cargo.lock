@@ -1518,6 +1518,7 @@ dependencies = [
  "pkcs8 0.11.0",
  "shake",
  "signature 3.0.0",
+ "zeroize",
 ]
 
 [[package]]
@@ -1824,10 +1825,9 @@ dependencies = [
  "digest 0.11.2",
  "getrandom 0.4.2",
  "hybrid-array",
+ "ml-dsa",
  "paseto-core",
  "paseto-json",
- "rand_core 0.10.0",
- "slh-dsa",
  "x-wing",
  "zerocopy",
  "zeroize",
@@ -2488,25 +2488,6 @@ name = "simd-adler32"
 version = "0.3.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d66dc143e6b11c1eddc06d5c423cfc97062865baf299914ab64caa38182078fe"
-
-[[package]]
-name = "slh-dsa"
-version = "0.2.0-rc.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "371c02fe34044d8866ddf7cb0e8204a87ef31a39f0408bed41c4253ea9dd61ed"
-dependencies = [
- "const-oid 0.10.2",
- "digest 0.11.2",
- "hmac",
- "hybrid-array",
- "pkcs8 0.11.0",
- "rand_core 0.10.0",
- "sha2 0.11.0",
- "sha3 0.11.0",
- "signature 3.0.0",
- "typenum",
- "zerocopy",
-]
 
 [[package]]
 name = "spki"

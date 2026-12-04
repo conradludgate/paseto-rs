@@ -4,7 +4,7 @@ version = "0.0.0"
 edition = "2024"
 authors = ["Conrad Ludgate <conradludgate@gmail.com>"]
 repository = "https://github.com/conradludgate/paseto-rs"
-description = "DRAFT PASETO/PASERK V5 (post-quantum, ML-DSA-87) based on RustCrypto"
+description = "PASETO V5 (ML-DSA-87) and draft PASERK V5 based on RustCrypto"
 license = "Apache-2.0"
 publish = false
 

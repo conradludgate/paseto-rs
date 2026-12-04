@@ -1,25 +1,25 @@
-//! PASETO v6 (RustCrypto) — DRAFT, post-quantum.
+//! PASETO v6 (RustCrypto), post-quantum.
 //!
-//! **WARNING**: PASETO v6 is an unstable draft (paseto-standard/paseto-spec#36).
-//! No reference implementation or test vectors exist yet. The on-wire format
-//! may change without notice. This crate is marked `publish = false` and is
-//! published only for experimentation.
+//! Implements [PASETO v6](https://github.com/paseto-standard/paseto-spec/blob/master/docs/01-Protocol-Versions/Version6.md).
+//! This crate is unpublished (`publish = false`). Its PASERK APIs implement the
+//! [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22)
+//! and may change without notice.
 //!
-//! v6.local is identical to v4.local (BLAKE2b / XChaCha20).
-//! v6.public uses SLH-DSA-SHA2-128s (FIPS-205) instead of Ed25519.
-//! v6 PKE uses X-Wing (X25519 + ML-KEM-768) instead of plain X25519.
+//! v6.local uses BLAKE2b / XChaCha20, as in v4.local.
+//! v6.public uses ML-DSA-44 (FIPS 204) with 32-byte secret seeds.
+//! Draft v6 PKE uses X-Wing (X25519 + ML-KEM-768).
 #![forbid(unsafe_code)]
 #![no_std]
 
 extern crate alloc;
 
-#[cfg(feature = "zeroize")]
+#[cfg(all(feature = "decrypting", feature = "zeroize"))]
 macro_rules! secret {
     ($value:expr) => {
         zeroize::Zeroizing::new($value)
     };
 }
-#[cfg(not(feature = "zeroize"))]
+#[cfg(all(feature = "decrypting", not(feature = "zeroize")))]
 macro_rules! secret {
     ($value:expr) => {
         $value

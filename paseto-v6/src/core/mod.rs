@@ -20,11 +20,11 @@ pub struct LocalKey([u8; 32]);
 
 #[cfg(feature = "signing")]
 #[derive(Clone)]
-pub struct SecretKey(pub(super) slh_dsa::SigningKey<slh_dsa::Sha2_128s>);
+pub struct SecretKey(pub(super) ml_dsa::SigningKey<ml_dsa::MlDsa44>);
 
 #[cfg(feature = "verifying")]
 #[derive(Clone)]
-pub struct PublicKey(pub(super) slh_dsa::VerifyingKey<slh_dsa::Sha2_128s>);
+pub struct PublicKey(pub(super) ml_dsa::VerifyingKey<ml_dsa::MlDsa44>);
 
 #[cfg(feature = "pke")]
 #[derive(Clone)]
