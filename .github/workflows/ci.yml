@@ -64,6 +64,21 @@ jobs:
       - run: cargo test -p paseto-v4 --all-features
       - run: cargo test -p paseto-v5 --all-features
       - run: cargo test -p paseto-v6 --all-features
+      - name: Check isolated RustCrypto v5/v6 features
+        run: |
+          for package in paseto-v5 paseto-v6; do
+            cargo check -p "$package" --lib --no-default-features
+            for feature in verifying signing decrypting encrypting zeroize signing,zeroize; do
+              cargo check -p "$package" --lib --no-default-features --features "$feature"
+            done
+          done
+          cargo test -p paseto-v5 --no-default-features --features signing,zeroize
+      - name: Check bare-metal v5/v6 verification
+        run: |
+          rustup target add thumbv7em-none-eabi
+          for package in paseto-v5 paseto-v6; do
+            cargo check -p "$package" --lib --no-default-features --features verifying --target thumbv7em-none-eabi
+          done
       - name: Check isolated AWS-LC v5 features
         run: |
           cargo check -p paseto-v5-aws-lc --lib --no-default-features
