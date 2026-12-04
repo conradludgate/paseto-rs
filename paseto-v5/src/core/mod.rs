@@ -19,8 +19,11 @@ pub struct V5;
 pub struct LocalKey([u8; 32]);
 
 #[cfg(feature = "signing")]
+#[cfg_attr(feature = "zeroize", derive(zeroize::ZeroizeOnDrop))]
 pub struct SecretKey {
     seed: [u8; 32],
+    // The backend clears its expanded signing key when its zeroize feature is enabled.
+    #[cfg_attr(feature = "zeroize", zeroize(skip))]
     signing: ml_dsa::SigningKey<ml_dsa::MlDsa87>,
 }
 
@@ -64,4 +67,14 @@ impl paseto_core::paserk::IdVersion for V5 {
 
         hash[..33].try_into().unwrap()
     }
+}
+
+#[cfg(all(test, feature = "signing", feature = "zeroize"))]
+#[test]
+fn signing_keys_zeroize_on_drop() {
+    fn assert_zeroize_on_drop<T: zeroize::ZeroizeOnDrop>() {}
+    // Check the dependency feature as well as the wrapper's cached seed cleanup.
+    assert_zeroize_on_drop::<ml_dsa::SigningKey<ml_dsa::MlDsa87>>();
+    assert_zeroize_on_drop::<SecretKey>();
+    assert_zeroize_on_drop::<paseto_core::SecretKey<V5>>();
 }
