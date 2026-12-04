@@ -36,7 +36,6 @@ jobs:
         run: cargo clippy
 
   test:
-    # Keep a GCC 13 default for the locked AWS-LC FIPS module.
     runs-on: ubuntu-24.04
     name: tests
     steps:
@@ -52,13 +51,25 @@ jobs:
         run: |
           cargo test -p paseto-v3-aws-lc --features zeroize,non-fips
           cargo test -p paseto-test --features paseto-v3-aws-lc/zeroize,paseto-v3-aws-lc/non-fips -- paseto-v3-aws-lc
+          cargo test -p paseto-v5-aws-lc --features zeroize,non-fips
+          cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/non-fips --test pq_public v5_aws_lc
+          cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/non-fips --test proptest v5
       - name: Test AWS-LC FIPS
         run: |
           cargo test -p paseto-v3-aws-lc --features zeroize,fips
           cargo test -p paseto-test --features paseto-v3-aws-lc/zeroize,paseto-v3-aws-lc/fips -- paseto-v3-aws-lc
+          cargo test -p paseto-v5-aws-lc --features zeroize,fips
+          cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/fips --test pq_public v5_aws_lc
+          cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/fips --test proptest v5
       - run: cargo test -p paseto-v4 --all-features
       - run: cargo test -p paseto-v5 --all-features
       - run: cargo test -p paseto-v6 --all-features
+      - name: Check isolated AWS-LC v5 features
+        run: |
+          cargo check -p paseto-v5-aws-lc --lib --no-default-features
+          for feature in verifying signing decrypting encrypting signing,zeroize; do
+            cargo check -p paseto-v5-aws-lc --lib --no-default-features --features "$feature"
+          done
 
   bench:
     runs-on: ubuntu-latest

@@ -1136,3 +1136,56 @@ pbkw_test!(
     pbkw_secret_roundtrip::<paseto_v6::core::V6>,
     cases = 16
 );
+
+// AWS-LC v5 uses the same token and seed encodings as RustCrypto v5.
+local_roundtrip_test!(local_roundtrip_v5_aws_lc, paseto_v5_aws_lc::core::V5, aad);
+public_roundtrip_test!(
+    public_roundtrip_v5_aws_lc,
+    paseto_v5_aws_lc::core::V5,
+    aad,
+    cases = 32
+);
+wire_roundtrip_test!(
+    wire_local_v5_aws_lc,
+    local_wire_roundtrip::<paseto_v5_aws_lc::core::V5>,
+    aad
+);
+wire_roundtrip_test!(
+    wire_public_v5_aws_lc,
+    public_wire_roundtrip::<paseto_v5_aws_lc::core::V5>,
+    aad,
+    cases = 32
+);
+tamper_test!(
+    tamper_local_v5_aws_lc,
+    local_tamper::<paseto_v5_aws_lc::core::V5>,
+    aad
+);
+tamper_test!(
+    tamper_public_v5_aws_lc,
+    public_tamper::<paseto_v5_aws_lc::core::V5>,
+    aad,
+    cases = 32
+);
+keytext_local_test!(keytext_local_v5_aws_lc, paseto_v5_aws_lc::core::V5);
+keytext_secret_test!(
+    keytext_secret_v5_aws_lc,
+    paseto_v5_aws_lc::core::V5,
+    cases = 32
+);
+cross_impl_test!(
+    cross_local_v5_to_aws_lc,
+    local_cross_impl::<paseto_v5::core::V5, paseto_v5_aws_lc::core::V5>
+);
+cross_impl_test!(
+    cross_local_aws_lc_to_v5,
+    local_cross_impl::<paseto_v5_aws_lc::core::V5, paseto_v5::core::V5>
+);
+cross_impl_test!(
+    cross_public_v5_to_aws_lc,
+    public_cross_impl::<paseto_v5::core::V5, paseto_v5_aws_lc::core::V5>
+);
+cross_impl_test!(
+    cross_public_aws_lc_to_v5,
+    public_cross_impl::<paseto_v5_aws_lc::core::V5, paseto_v5::core::V5>
+);
