@@ -28,7 +28,11 @@ struct Case {
     signed_without_public_key: String,
 }
 
-fn check<V: SealingVersion<Public>>(public_key_len: usize, signature_len: usize) {
+fn check<V: SealingVersion<Public>>(
+    public_key_len: usize,
+    signature_len: usize,
+    deterministic_signing: bool,
+) {
     assert_eq!(std::mem::size_of::<V::Tag>(), signature_len);
     let vectors: Vectors = serde_json::from_str(include_str!("vectors/pq-public.json")).unwrap();
     let vector = vectors
@@ -75,7 +79,17 @@ fn check<V: SealingVersion<Public>>(public_key_len: usize, signature_len: usize)
         let actual =
             V::dangerous_seal_with_nonce(&secret, "", payload.clone(), &footer, &assertion)
                 .unwrap();
-        assert_eq!(actual, expected);
+        assert_eq!(
+            V::unseal(&public, "", &mut actual.clone(), &footer, &assertion).unwrap(),
+            payload
+        );
+        assert_eq!(
+            V::unseal(&public, "", &mut expected.clone(), &footer, &assertion).unwrap(),
+            payload
+        );
+        if deterministic_signing {
+            assert_eq!(actual, expected);
+        }
 
         assert!(V::unseal(&other_public, "", &mut signed.clone(), &footer, &assertion).is_err());
         let mut missing_pk = hex::decode(case.signed_without_public_key).unwrap();
@@ -111,10 +125,16 @@ fn check<V: SealingVersion<Public>>(public_key_len: usize, signature_len: usize)
 
 #[test]
 fn v5_public_spec() {
-    check::<paseto_v5::core::V5>(2592, 4627);
+    check::<paseto_v5::core::V5>(2592, 4627, true);
 }
 
 #[test]
 fn v6_public_spec() {
-    check::<paseto_v6::core::V6>(1312, 2420);
+    check::<paseto_v6::core::V6>(1312, 2420, true);
+}
+
+#[test]
+fn v5_aws_lc_public_spec() {
+    // AWS-LC's approved signing service uses fresh randomness.
+    check::<paseto_v5_aws_lc::core::V5>(2592, 4627, false);
 }

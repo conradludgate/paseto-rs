@@ -1,0 +1,25 @@
+[package]
+name = "paseto-v5-aws-lc"
+version = "0.0.0"
+edition = "2024"
+authors = ["Conrad Ludgate <conradludgate@gmail.com>"]
+repository = "https://github.com/conradludgate/paseto-rs"
+description = "PASETO V5 based on AWS-LC"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["signing", "encrypting"]
+signing = ["verifying", "dep:pkcs8"]
+verifying = []
+encrypting = ["decrypting"]
+decrypting = []
+fips = ["aws-lc-rs/fips"]
+non-fips = ["aws-lc-rs/non-fips"]
+zeroize = ["paseto-core/zeroize", "dep:zeroize"]
+
+[dependencies]
+paseto-core.workspace = true
+aws-lc-rs = "1.19"
+pkcs8 = { version = "0.11", default-features = false, optional = true }
+zeroize = { version = "1", features = ["derive"], optional = true }
