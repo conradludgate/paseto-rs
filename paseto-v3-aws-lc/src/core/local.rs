@@ -131,7 +131,9 @@ fn kdf(key: &[u8], sep: &'static str, nonce: &[u8]) -> Result<[u8; 48], PasetoEr
     }
 
     let ikm = [sep.as_bytes(), nonce];
-    let prk = hkdf::Salt::new(HKDF_SHA384, &[]).extract(key);
+    // RFC 5869's absent salt is HashLen zero bytes. Pass it explicitly so
+    // AWS-LC also treats the derivation as an approved FIPS service.
+    let prk = hkdf::Salt::new(HKDF_SHA384, &[0; 48]).extract(key);
     let okm = prk
         .expand(&ikm, Len)
         .map_err(|_| PasetoError::CryptoError)?;
