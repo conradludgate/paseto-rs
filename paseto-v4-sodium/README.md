@@ -2,7 +2,9 @@
 
 libsodium based PASETO V4 implementation.
 
-## Examples
+The examples use the default features of `paseto-v4-sodium` and `paseto-json`.
+
+## Sign and verify a public token
 
 ```rust
 use paseto_v4_sodium::{PublicKey, SecretKey, SignedToken, UnsignedToken};
@@ -44,4 +46,25 @@ let validation = Time::valid_now()
     .and_then(FromIssuer("https://paseto.conrad.cafe/"))
     .and_then(ForSubject("conradludgate"));
 let verified_token = signed_token.verify(&public_key, &validation).unwrap();
+```
+
+## Encrypt and decrypt a local token
+
+```rust
+use paseto_v4_sodium::{EncryptedToken, LocalKey, UnencryptedToken};
+use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+use std::time::Duration;
+
+fn main() -> Result<(), paseto_v4_sodium::PasetoError> {
+    paseto_v4_sodium::ensure_init().expect("libsodium should initialise successfully");
+    let key = LocalKey::random()?;
+    let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+    let token = UnencryptedToken::new(claims).encrypt(&key)?.to_string();
+
+    let received: EncryptedToken<RegisteredClaims> = token.parse()?;
+    let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+    let accepted = received.decrypt(&key, &policy)?;
+    assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+    Ok(())
+}
 ```

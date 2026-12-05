@@ -1,5 +1,7 @@
 //! PASETO v2 (RustCrypto)
 //!
+//! # Sign and verify a public token
+//!
 //! ```
 //! # #[cfg(feature = "signing")] {
 //! use paseto_v2::{SignedToken, UnsignedToken, SecretKey, PublicKey};
@@ -41,6 +43,26 @@
 //!     .and_then(ForSubject("conradludgate"));
 //! let verified_token = signed_token.verify(&public_key, &validation).unwrap();
 //! # }
+//! ```
+//!
+//! # Encrypt and decrypt a local token
+//!
+//! ```
+//! # #[cfg(feature = "encrypting")] {
+//! use paseto_v2::{EncryptedToken, LocalKey, UnencryptedToken};
+//! use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+//! use std::time::Duration;
+//!
+//! let key = LocalKey::random()?;
+//! let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+//! let token = UnencryptedToken::new(claims).encrypt(&key)?.to_string();
+//!
+//! let received: EncryptedToken<RegisteredClaims> = token.parse()?;
+//! let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+//! let accepted = received.decrypt(&key, &policy)?;
+//! assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+//! # }
+//! # Ok::<(), paseto_v2::PasetoError>(())
 //! ```
 #![no_std]
 #![forbid(unsafe_code)]

@@ -9,6 +9,7 @@ AWS-LC uses its default backend. To select the FIPS module for this crate:
 ```toml
 [dependencies]
 paseto-v5-aws-lc = { version = "0.1.0-rc.1", features = ["fips"] }
+paseto-json = "0.1.0-rc.11"
 ```
 
 New signing keys are generated inside AWS-LC. Secret-key encodings contain
@@ -34,3 +35,43 @@ fn main() -> Result<(), paseto_v5_aws_lc::PasetoError> {
 
 Use the `signing` or `verifying` feature for `v5.public` tokens and
 `encrypting` or `decrypting` for `v5.local`. The default features enable all four operations.
+
+## Sign and verify a public token
+
+```rust
+use paseto_v5_aws_lc::{SecretKey, SignedToken, UnsignedToken};
+use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+use std::time::Duration;
+
+fn main() -> Result<(), paseto_v5_aws_lc::PasetoError> {
+    let key = SecretKey::random()?;
+    let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+    let token = UnsignedToken::new(claims).sign(&key)?.to_string();
+
+    let received: SignedToken<RegisteredClaims> = token.parse()?;
+    let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+    let accepted = received.verify(&key.public_key(), &policy)?;
+    assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+    Ok(())
+}
+```
+
+## Encrypt and decrypt a local token
+
+```rust
+use paseto_v5_aws_lc::{EncryptedToken, LocalKey, UnencryptedToken};
+use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+use std::time::Duration;
+
+fn main() -> Result<(), paseto_v5_aws_lc::PasetoError> {
+    let key = LocalKey::random()?;
+    let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+    let token = UnencryptedToken::new(claims).encrypt(&key)?.to_string();
+
+    let received: EncryptedToken<RegisteredClaims> = token.parse()?;
+    let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+    let accepted = received.decrypt(&key, &policy)?;
+    assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+    Ok(())
+}
+```

@@ -1819,6 +1819,7 @@ version = "0.1.0-rc.1"
 dependencies = [
  "aws-lc-rs",
  "paseto-core",
+ "paseto-json",
  "pkcs8 0.11.0",
  "zeroize",
 ]

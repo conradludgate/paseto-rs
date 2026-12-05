@@ -22,3 +22,6 @@ paseto-core.workspace = true
 aws-lc-rs = "1.19"
 pkcs8 = { version = "0.11", default-features = false, optional = true }
 zeroize = { version = "1", features = ["derive"], optional = true }
+
+[dev-dependencies]
+paseto-json.workspace = true
