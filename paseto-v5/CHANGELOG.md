@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Use the full HMAC-SHA384 authentication key for PASERK v5 PIE wrapping.
+  If you stored `k5.local-wrap.pie` or `k5.secret-wrap.pie` values with rc.1
+  or rc.2, unwrap them with that version and rewrap them with the updated crate.
+
 ## [0.1.0-rc.2](https://github.com/conradludgate/paseto-rs/compare/paseto-v5-v0.1.0-rc.1...paseto-v5-v0.1.0-rc.2) - 2026-12-05
 
 ### Other

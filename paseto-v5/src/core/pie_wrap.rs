@@ -20,7 +20,7 @@ impl LocalKey {
         let ak = secret!(kdf(&self.0, 0x81, nonce));
 
         let cipher = ctr::Ctr64BE::<aes::Aes256>::new(&ek, &n2);
-        let mac = hmac::Hmac::new_from_slice(&ak[..32]).expect("key should be valid");
+        let mac = hmac::Hmac::new_from_slice(ak.as_ref()).expect("key should be valid");
         (cipher, mac)
     }
 }

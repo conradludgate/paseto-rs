@@ -1666,6 +1666,7 @@ version = "0.1.0"
 dependencies = [
  "hex",
  "libtest-mimic",
+ "ml-kem",
  "paseto-core",
  "paseto-json",
  "paseto-v1",
