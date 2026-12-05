@@ -1,0 +1,13 @@
+# Changelog
+
+## [Unreleased]
+
+### Added
+
+- Initial release candidate for PASETO v5 public and local tokens.
+- PASERK plaintext keys, key IDs, password/symmetric wrapping and sealing, aligned
+  with post-quantum draft `bef4d29`.
+- Validate password-wrapped payload lengths before deriving keys.
+- Verification-only builds do not require an OS RNG, including on bare-metal targets.
+- With `zeroize`, clear the cached signing seed and enable ML-DSA secret-key cleanup.
+- Use the full 128-bit AES counter for sealing keys.

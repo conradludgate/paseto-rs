@@ -11,17 +11,19 @@
 * `paseto-v3-aws-lc`, an aws-lc-rs based implementation of PASETO v3
 * `paseto-v4`, a RustCrypto based implementation of PASETO v4
 * `paseto-v4-sodium`, a libsodium based implementation of PASETO v4
-* `paseto-v5`, an unpublished RustCrypto based implementation of post-quantum PASETO v5 (ML-DSA-87)
-* `paseto-v5-aws-lc`, an unpublished AWS-LC based implementation of PASETO v5, with optional FIPS support
-* `paseto-v6`, an unpublished RustCrypto based implementation of post-quantum PASETO v6 (ML-DSA-44)
+* `paseto-v5`, a RustCrypto based implementation of post-quantum PASETO v5 (ML-DSA-87)
+* `paseto-v5-aws-lc`, an AWS-LC based implementation of PASETO v5, with optional FIPS support
+* `paseto-v6`, a RustCrypto based implementation of post-quantum PASETO v6 (ML-DSA-44)
 
-The v5/v6 PASERK APIs follow the [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22) and remain experimental.
+The RustCrypto v5/v6 PASERK APIs follow the [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22). The AWS-LC v5 backend supports plaintext key encodings.
+
+These are release candidates. V5/v6 public-token tests include cross-implementation checks against AWS-LC; official v5/v6 test vectors are not yet available. This validation is not an independent security audit.
 
 ## Examples
 
 ```rust
 use paseto_v4::UnsignedToken;
-use paseto_v4::key::{SecretKey, SealingKey};
+use paseto_v4::SecretKey;
 use paseto_json::RegisteredClaims;
 use std::time::Duration;
 
@@ -48,7 +50,7 @@ let key = public_key.to_string();
 
 ```rust
 use paseto_v4::SignedToken;
-use paseto_v4::key::PublicKey;
+use paseto_v4::PublicKey;
 use paseto_json::{RegisteredClaims, Time, HasExpiry, FromIssuer, ForSubject, Validate};
 
 // parse the token
