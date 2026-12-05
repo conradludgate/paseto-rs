@@ -112,7 +112,19 @@ pub fn deserialize_key<'de, D: Deserializer<'de>, V: HasKey<K>, K: KeyType>(
 ) -> Result<Key<V, K>, D::Error> {
     let s = String::deserialize(d)?;
 
-    let key = if s.starts_with("-----BEGIN") {
+    let key = if V::HEADER == "v3" && s.starts_with("-----BEGIN EC PRIVATE KEY-----") {
+        p384::SecretKey::from_sec1_pem(&s)
+            .map_err(serde::de::Error::custom)?
+            .to_bytes()
+            .to_vec()
+    } else if V::HEADER == "v3" && s.starts_with("-----BEGIN PUBLIC KEY-----") {
+        use p384::elliptic_curve::{pkcs8::DecodePublicKey, sec1::ToSec1Point};
+        p384::PublicKey::from_public_key_pem(&s)
+            .map_err(serde::de::Error::custom)?
+            .to_sec1_point(true)
+            .as_bytes()
+            .to_vec()
+    } else if s.starts_with("-----BEGIN") {
         s.into_bytes()
     } else {
         hex::decode(s).map_err(serde::de::Error::custom)?
@@ -121,6 +133,20 @@ pub fn deserialize_key<'de, D: Deserializer<'de>, V: HasKey<K>, K: KeyType>(
     KeyText::<V, K>::from_raw_bytes(&key)
         .try_into()
         .map_err(serde::de::Error::custom)
+}
+
+/// The plaintext and ID vectors exercise wire encodings. Some upstream Ed25519
+/// public-key examples use 32-byte strings that do not decompress to points.
+pub fn deserialize_key_text<'de, D: Deserializer<'de>, V: HasKey<K>, K: KeyType>(
+    d: D,
+) -> Result<KeyText<V, K>, D::Error> {
+    if matches!(V::HEADER, "v2" | "v4") && K::HEADER == ".public." {
+        let bytes: [u8; 32] = deserialize_hex(d)?
+            .try_into()
+            .map_err(|_| serde::de::Error::custom("expected a 32-byte Ed25519 public key"))?;
+        return Ok(KeyText::from_raw_bytes(&bytes));
+    }
+    deserialize_key(d).map(|key| key.expose_key())
 }
 
 pub fn eq_keys<V: HasKey<K>, K: KeyType>(k1: &Key<V, K>, k2: &Key<V, K>) -> bool {

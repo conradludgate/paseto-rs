@@ -45,8 +45,8 @@ enum KeyTest<V: Version + HasKey<K>, K: KeyType> {
         #[expect(unused)]
         expect_fail: Bool<false>,
         paserk: String,
-        #[serde(deserialize_with = "paseto_test::deserialize_key")]
-        key: Key<V, K>,
+        #[serde(deserialize_with = "paseto_test::deserialize_key_text")]
+        key: KeyText<V, K>,
     },
     #[serde(rename_all = "kebab-case")]
     PaserkFailure {
@@ -84,17 +84,14 @@ where
     fn test(self) -> Result<(), Failed> {
         match self {
             KeyTest::Success { paserk, key, .. } => {
-                let paserk2 = key.expose_key();
-                if paserk != paserk2.to_string() {
+                if paserk != key.to_string() {
                     return Err("encode failed".into());
                 }
 
                 let paserk: KeyText<V, K> = paserk.parse()?;
-                if paserk != paserk2 {
+                if paserk != key {
                     return Err("decode failed".into());
                 }
-
-                let _: Key<V, K> = paserk.try_into()?;
 
                 Ok(())
             }
