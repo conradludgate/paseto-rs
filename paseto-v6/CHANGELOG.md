@@ -2,9 +2,11 @@
 
 ## [Unreleased]
 
+## [0.1.0-rc.1](https://github.com/conradludgate/paseto-rs/releases/tag/paseto-v6-v0.1.0-rc.1) - 2026-12-05
+
 ### Added
 
-- Initial release candidate for PASETO v6 public and local tokens.
+- Initial release candidate for PASETO v6 public and local tokens, using ML-DSA-44 signatures.
 - PASERK plaintext keys, key IDs, password/symmetric wrapping and sealing, aligned
   with post-quantum draft `bef4d29`.
 - Validate password-wrapped payload lengths before deriving keys.
