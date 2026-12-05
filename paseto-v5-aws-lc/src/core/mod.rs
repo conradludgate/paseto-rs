@@ -1,7 +1,13 @@
 #[cfg(feature = "decrypting")]
 mod local;
+#[cfg(feature = "pie-wrap")]
+mod pie_wrap;
+#[cfg(feature = "pke")]
+mod pke;
 #[cfg(feature = "verifying")]
 mod public;
+#[cfg(feature = "pbkw")]
+mod pw_wrap;
 
 pub struct V5;
 
@@ -43,5 +49,19 @@ impl Cipher {
             .less_safe_encrypt(inout, aws_lc_rs::cipher::EncryptionContext::Iv128(self.1))
             .map_err(|_| paseto_core::PasetoError::CryptoError)?;
         Ok(())
+    }
+}
+
+#[cfg(feature = "id")]
+impl paseto_core::paserk::IdVersion for V5 {
+    fn hash_key(key_header: &'static str, key_data: &[u8]) -> [u8; 33] {
+        use aws_lc_rs::digest::{self, SHA384};
+
+        let mut ctx = digest::Context::new(&SHA384);
+        ctx.update(b"k5");
+        ctx.update(key_header.as_bytes());
+        ctx.update(key_data);
+        let hash = ctx.finish();
+        hash.as_ref()[..33].try_into().unwrap()
     }
 }

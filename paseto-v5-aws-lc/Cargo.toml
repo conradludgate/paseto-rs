@@ -8,11 +8,16 @@ description = "PASETO V5 based on AWS-LC"
 license = "Apache-2.0"
 
 [features]
-default = ["signing", "encrypting"]
+default = ["signing", "encrypting", "paserk"]
 signing = ["verifying", "dep:pkcs8"]
 verifying = []
 encrypting = ["decrypting"]
 decrypting = []
+paserk = ["id", "pbkw", "pie-wrap", "pke"]
+id = []
+pbkw = ["encrypting", "dep:zerocopy"]
+pie-wrap = ["encrypting"]
+pke = ["encrypting"]
 fips = ["aws-lc-rs/fips"]
 non-fips = ["aws-lc-rs/non-fips"]
 zeroize = ["paseto-core/zeroize", "dep:zeroize"]
@@ -20,6 +25,7 @@ zeroize = ["paseto-core/zeroize", "dep:zeroize"]
 [dependencies]
 paseto-core.workspace = true
 aws-lc-rs = "1.19"
+zerocopy = { version = "0.8", features = ["derive"], optional = true }
 pkcs8 = { version = "0.11", default-features = false, optional = true }
 zeroize = { version = "1", features = ["derive"], optional = true }
 
