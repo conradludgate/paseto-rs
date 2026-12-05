@@ -8,8 +8,8 @@ AWS-LC uses its default backend. To select the FIPS module for this crate:
 
 ```toml
 [dependencies]
-paseto-v5-aws-lc = { version = "0.1.0-rc.1", features = ["fips"] }
-paseto-json = "0.1.0-rc.11"
+paseto-v5-aws-lc = { version = "0.1.0-rc.2", features = ["fips"] }
+paseto-json = "0.1.0-rc.12"
 ```
 
 New signing keys are generated inside AWS-LC. Secret-key encodings contain
@@ -83,6 +83,10 @@ fn main() -> Result<(), paseto_v5_aws_lc::PasetoError> {
 ```
 
 ## Key IDs, wrapping and recipient sealing
+
+The published rc.1 and rc.2 releases support the plaintext encodings above.
+The following operations require a build that includes
+[the AWS-LC PASERK implementation](https://github.com/conradludgate/paseto-rs/pull/22).
 
 | Purpose | Write | Read or recover |
 | --- | --- | --- |

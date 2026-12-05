@@ -20,7 +20,11 @@ All backends support plaintext PASERK key encodings, key IDs, password and symme
 
 The v5/v6 PASERK APIs follow the [PASERK specification](https://github.com/paseto-standard/paserk/tree/a2ecad241aebc4b2e861a4f37c0a165d0c0d4f4a).
 
-These are release candidates. V5/v6 public-token tests include cross-implementation checks against AWS-LC; upstream publishes [official v5/v6 test vectors](https://github.com/paseto-standard/test-vectors/tree/4170fae676d9769b72957fa0231a3c6d865e6dad). This validation is not an independent security audit.
+These are release candidates. All three v5/v6 backends are tested against the
+[official k5/k6 PASERK vectors](https://github.com/paseto-standard/test-vectors/tree/4170fae676d9769b72957fa0231a3c6d865e6dad/PASERK).
+V5/v6 public-token tests also cross-check signatures with AWS-LC. This validation is not an independent security audit.
+
+If you use rc.1 or rc.2, the AWS-LC v5 release supports plaintext PASERK keys only.
 
 ## Examples
 
@@ -33,8 +37,8 @@ The example below uses the default features of these two crates.
 
 ```toml
 [dependencies]
-paseto-v4 = "0.1.0-rc.11"
-paseto-json = "0.1.0-rc.11"
+paseto-v4 = "0.1.0-rc.12"
+paseto-json = "0.1.0-rc.12"
 ```
 
 ```rust

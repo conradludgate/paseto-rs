@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Add PASERK key IDs, PIE and password wrapping for local and signing keys,
+  and ML-KEM-1024 sealing for local keys.
+
 ## [0.1.0-rc.2](https://github.com/conradludgate/paseto-rs/compare/paseto-v5-aws-lc-v0.1.0-rc.1...paseto-v5-aws-lc-v0.1.0-rc.2) - 2026-12-05
 
 ### Other
