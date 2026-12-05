@@ -43,13 +43,13 @@ pub type PkePublicKey<V> = key::Key<V, version::PkePublic>;
 /// Private key used for [`unsealing`](crate::paserk::SealedKey::unseal) a sealed [`LocalKey`]
 pub type PkeSecretKey<V> = key::Key<V, version::PkeSecret>;
 
-/// A token with publically readable data, but not yet verified
+/// A signed token with publicly readable claims. Use [`SignedToken::verify`] to authenticate them.
 pub type SignedToken<V, M, F = ()> = tokens::SealedToken<V, version::Public, M, F>;
 /// A token with secret data
 pub type EncryptedToken<V, M, F = ()> = tokens::SealedToken<V, version::Local, M, F>;
-/// A [`SignedToken`] that has been verified
+/// Claims to sign, or claims returned by [`SignedToken::verify`].
 pub type UnsignedToken<V, M, F = ()> = tokens::UnsealedToken<V, version::Public, M, F>;
-/// An [`EncryptedToken`] that has been decrypted
+/// Claims to encrypt, or claims returned by [`EncryptedToken::decrypt`].
 pub type UnencryptedToken<V, M, F = ()> = tokens::UnsealedToken<V, version::Local, M, F>;
 
 mod sealed {

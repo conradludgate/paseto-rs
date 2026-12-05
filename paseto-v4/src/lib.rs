@@ -120,7 +120,7 @@ pub mod core;
 
 pub use paseto_core::PasetoError;
 
-/// A token with publically readable data, but not yet verified
+/// A signed token with publicly readable claims. Use [`SignedToken::verify`] to authenticate them.
 #[cfg(feature = "verifying")]
 pub type SignedToken<M, F = ()> = paseto_core::SignedToken<core::V4, M, F>;
 
@@ -128,11 +128,11 @@ pub type SignedToken<M, F = ()> = paseto_core::SignedToken<core::V4, M, F>;
 #[cfg(feature = "decrypting")]
 pub type EncryptedToken<M, F = ()> = paseto_core::EncryptedToken<core::V4, M, F>;
 
-/// A [`SignedToken`] that has been verified
+/// Claims to sign, or claims returned by [`SignedToken::verify`].
 #[cfg(feature = "verifying")]
 pub type UnsignedToken<M, F = ()> = paseto_core::UnsignedToken<core::V4, M, F>;
 
-/// An [`EncryptedToken`] that has been decrypted
+/// Claims to encrypt, or claims returned by [`EncryptedToken::decrypt`].
 #[cfg(feature = "decrypting")]
 pub type UnencryptedToken<M, F = ()> = paseto_core::UnencryptedToken<core::V4, M, F>;
 
@@ -166,22 +166,22 @@ pub type PkeSecretKey = paseto_core::PkeSecretKey<core::V4>;
 #[cfg(feature = "pke")]
 pub type SealedKey = paseto_core::paserk::SealedKey<core::V4>;
 
-/// An password encrypted [`LocalKey`].
+/// A password-encrypted [`LocalKey`].
 #[cfg(feature = "pbkw")]
 pub type PasswordWrappedLocalKey =
     paseto_core::paserk::PasswordWrappedKey<core::V4, paseto_core::version::Local>;
 
-/// An password encrypted [`SecretKey`].
+/// A password-encrypted [`SecretKey`].
 #[cfg(all(feature = "pbkw", feature = "signing"))]
 pub type PasswordWrappedSecretKey =
     paseto_core::paserk::PasswordWrappedKey<core::V4, paseto_core::version::Secret>;
 
-/// An password encrypted [`LocalKey`].
+/// A [`LocalKey`] wrapped with a separate [`LocalKey`] using PIE.
 #[cfg(feature = "pie-wrap")]
 pub type PieWrappedLocalKey =
     paseto_core::paserk::PieWrappedKey<core::V4, paseto_core::version::Local>;
 
-/// An password encrypted [`SecretKey`].
+/// A [`SecretKey`] wrapped with a separate [`LocalKey`] using PIE.
 #[cfg(all(feature = "pie-wrap", feature = "signing"))]
 pub type PieWrappedSecretKey =
     paseto_core::paserk::PieWrappedKey<core::V4, paseto_core::version::Secret>;

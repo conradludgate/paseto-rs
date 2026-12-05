@@ -120,16 +120,16 @@ pub mod core;
 
 pub use paseto_core::PasetoError;
 
-/// A token with publicly readable data, but not yet verified.
+/// A signed token with publicly readable claims. Use [`SignedToken::verify`] to authenticate them.
 #[cfg(feature = "verifying")]
 pub type SignedToken<M, F = ()> = paseto_core::SignedToken<core::V5, M, F>;
 /// A token with secret data.
 #[cfg(feature = "decrypting")]
 pub type EncryptedToken<M, F = ()> = paseto_core::EncryptedToken<core::V5, M, F>;
-/// A [`SignedToken`] that has been verified.
+/// Claims to sign, or claims returned by [`SignedToken::verify`].
 #[cfg(feature = "verifying")]
 pub type UnsignedToken<M, F = ()> = paseto_core::UnsignedToken<core::V5, M, F>;
-/// An [`EncryptedToken`] that has been decrypted.
+/// Claims to encrypt, or claims returned by [`EncryptedToken::decrypt`].
 #[cfg(feature = "decrypting")]
 pub type UnencryptedToken<M, F = ()> = paseto_core::UnencryptedToken<core::V5, M, F>;
 
