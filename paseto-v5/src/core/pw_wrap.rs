@@ -57,6 +57,8 @@ pub struct Params {
     iterations: big_endian::U32,
 }
 
+const WRAPPED_LEN: usize = size_of::<Prefix>() + 32 + size_of::<Suffix>();
+
 impl Default for Params {
     fn default() -> Self {
         const {
@@ -76,6 +78,9 @@ impl PwWrapVersion for V5 {
         params: &Params,
         mut key_data: Vec<u8>,
     ) -> Result<Vec<u8>, PasetoError> {
+        if key_data.len() != 32 {
+            return Err(PasetoError::InvalidKey);
+        }
         let mut out =
             Vec::with_capacity(size_of::<Prefix>() + key_data.len() + size_of::<Suffix>());
         out.extend_from_slice(&[0; size_of::<Prefix>()]);
@@ -95,6 +100,9 @@ impl PwWrapVersion for V5 {
     }
 
     fn get_params(key_data: &[u8]) -> Result<Self::Params, PasetoError> {
+        if key_data.len() != WRAPPED_LEN {
+            return Err(PasetoError::InvalidKey);
+        }
         let (prefix, _) = Prefix::ref_from_prefix(key_data).map_err(|_| PasetoError::InvalidKey)?;
         Ok(prefix.params)
     }
@@ -104,6 +112,9 @@ impl PwWrapVersion for V5 {
         pass: &[u8],
         key_data: &'key mut [u8],
     ) -> Result<&'key [u8], PasetoError> {
+        if key_data.len() != WRAPPED_LEN {
+            return Err(PasetoError::InvalidKey);
+        }
         let (prefix, ciphertext) =
             Prefix::mut_from_prefix(key_data).map_err(|_| PasetoError::InvalidKey)?;
         let (ciphertext, suffix) =
@@ -139,4 +150,61 @@ fn auth(
     mac.update(header.as_bytes());
     mac.update(prefix.as_bytes());
     mac.update(ciphertext);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::vec;
+
+    #[test]
+    fn wrapped_keys_have_the_required_length() {
+        let params = Params {
+            iterations: big_endian::U32::new(1),
+        };
+        for header in [".local-pw.", ".secret-pw."] {
+            let mut wrapped =
+                <V5 as PwWrapVersion>::pw_wrap_key(header, b"password", &params, vec![7; 32])
+                    .unwrap();
+            assert_eq!(wrapped.len(), WRAPPED_LEN);
+            assert!(<V5 as PwWrapVersion>::get_params(&wrapped).is_ok());
+            assert_eq!(
+                <V5 as PwWrapVersion>::pw_unwrap_key(header, b"password", &mut wrapped).unwrap(),
+                &[7; 32]
+            );
+            for key_len in [0, 31, 33, 64] {
+                assert!(matches!(
+                    <V5 as PwWrapVersion>::pw_wrap_key(
+                        header,
+                        b"password",
+                        &params,
+                        vec![7; key_len]
+                    ),
+                    Err(PasetoError::InvalidKey)
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn reject_payload_lengths_before_deriving_a_key() {
+        let params = Params {
+            iterations: big_endian::U32::new(1),
+        };
+        let wrapped =
+            <V5 as PwWrapVersion>::pw_wrap_key(".local-pw.", b"password", &params, vec![7; 32])
+                .unwrap();
+        for len in [0, WRAPPED_LEN - 1, WRAPPED_LEN + 1] {
+            let mut invalid = wrapped.clone();
+            invalid.resize(len, 0);
+            assert!(matches!(
+                <V5 as PwWrapVersion>::get_params(&invalid),
+                Err(PasetoError::InvalidKey)
+            ));
+            assert!(matches!(
+                <V5 as PwWrapVersion>::pw_unwrap_key(".local-pw.", b"password", &mut invalid),
+                Err(PasetoError::InvalidKey)
+            ));
+        }
+    }
 }
