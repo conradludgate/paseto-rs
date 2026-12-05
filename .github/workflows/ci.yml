@@ -53,6 +53,7 @@ jobs:
           cargo test -p paseto-test --features paseto-v3-aws-lc/zeroize,paseto-v3-aws-lc/non-fips -- paseto-v3-aws-lc
           cargo test -p paseto-v5-aws-lc --features zeroize,non-fips
           cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/non-fips --test pq_public v5_aws_lc
+          cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/non-fips --test pq_paserk aws_lc_v5
           cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/non-fips --test proptest v5
       - name: Test AWS-LC FIPS
         run: |
@@ -60,6 +61,7 @@ jobs:
           cargo test -p paseto-test --features paseto-v3-aws-lc/zeroize,paseto-v3-aws-lc/fips -- paseto-v3-aws-lc
           cargo test -p paseto-v5-aws-lc --features zeroize,fips
           cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/fips --test pq_public v5_aws_lc
+          cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/fips --test pq_paserk aws_lc_v5
           cargo test -p paseto-test --features paseto-v5-aws-lc/zeroize,paseto-v5-aws-lc/fips --test proptest v5
       - run: cargo test -p paseto-v4 --all-features
       - run: cargo test -p paseto-v5 --all-features
@@ -82,7 +84,7 @@ jobs:
       - name: Check isolated AWS-LC v5 features
         run: |
           cargo check -p paseto-v5-aws-lc --lib --no-default-features
-          for feature in verifying signing decrypting encrypting signing,zeroize; do
+          for feature in verifying signing decrypting encrypting signing,zeroize id pie-wrap pbkw pke paserk; do
             cargo check -p paseto-v5-aws-lc --lib --no-default-features --features "$feature"
           done
 
