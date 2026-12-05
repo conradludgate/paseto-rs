@@ -18,7 +18,7 @@ the 32-byte ML-DSA seed; importing a seed preserves its existing provenance.
 ## PASERK plaintext keys
 
 PASERK operations follow the
-[post-quantum PASERK draft](https://github.com/paseto-standard/paserk/pull/22).
+[PASERK specification](https://github.com/paseto-standard/paserk/tree/a2ecad241aebc4b2e861a4f37c0a165d0c0d4f4a).
 
 PASERK encodes keys as strings starting with `k5.`. A `k5.local.` or
 `k5.secret.` string contains the secret key material in plaintext.

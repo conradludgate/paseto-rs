@@ -8,7 +8,7 @@
 //! the 32-byte ML-DSA seed; importing a seed preserves its existing provenance.
 //!
 //! Key encodings, IDs, wrapping and recipient sealing follow the
-//! [post-quantum PASERK draft](https://github.com/paseto-standard/paserk/pull/22).
+//! [PASERK specification](https://github.com/paseto-standard/paserk/tree/a2ecad241aebc4b2e861a4f37c0a165d0c0d4f4a).
 //!
 //! # PASERK plaintext keys
 //!
@@ -145,7 +145,7 @@ pub type SecretKey = paseto_core::SecretKey<core::V5>;
 
 /// Public key used for [`sealing`](LocalKey::seal) a [`LocalKey`] for a recipient.
 ///
-/// Persist this KEM key as raw bytes. The draft's `.public` encoding is for ML-DSA keys.
+/// Persist this KEM key as raw bytes. The specification's `.public` encoding is for ML-DSA keys.
 #[cfg(feature = "pke")]
 pub type PkePublicKey = paseto_core::PkePublicKey<core::V5>;
 /// Private key used for [`unsealing`](SealedKey::unseal) a sealed [`LocalKey`].

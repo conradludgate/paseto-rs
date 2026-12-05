@@ -1,4 +1,4 @@
-//! Wire layouts from PASERK draft bef4d29; these are not official test vectors.
+//! Wire layouts from the PASERK specification; these are not official test vectors.
 use paseto_core::paserk::PwWrapVersion;
 use paseto_core::version::Secret;
 use zerocopy::FromBytes;

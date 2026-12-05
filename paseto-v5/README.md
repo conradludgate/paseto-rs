@@ -4,8 +4,7 @@ PASETO v5 (RustCrypto), post-quantum.
 
 Implements [PASETO v5](https://github.com/paseto-standard/paseto-spec/blob/master/docs/01-Protocol-Versions/Version5.md).
 Its PASERK APIs implement the
-[post-quantum draft](https://github.com/paseto-standard/paserk/pull/22)
-and may change as the specification is finalized.
+[PASERK specification](https://github.com/paseto-standard/paserk/tree/a2ecad241aebc4b2e861a4f37c0a165d0c0d4f4a).
 
 v5.local uses HKDF-SHA384 / AES-256-CTR / HMAC-SHA384, as in v3.local.
 v5.public uses ML-DSA-87 (FIPS 204) with 32-byte secret seeds.
