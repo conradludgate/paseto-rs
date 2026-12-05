@@ -20,6 +20,8 @@ const ML_KEM_1024_CT_SIZE: usize = 1568;
 const ML_KEM_1024_SEED_SIZE: usize = 64;
 const TAG_SIZE: usize = 48;
 
+type Cipher = ctr::Ctr128BE<aes::Aes256>;
+
 impl HasKey<PkePublic> for V5 {
     type Key = PkePublicKey;
 
@@ -83,7 +85,7 @@ impl PkeSealingVersion for V5 {
         ak.update(pk_bytes);
         let ak = ak.finalize();
 
-        ctr::Ctr64BE::<aes::Aes256>::new(&ek, &n).apply_keystream(&mut key.0);
+        Cipher::new(&ek, &n).apply_keystream(&mut key.0);
 
         // t = HMAC-SHA384(h || xc || edk, Ak)
         let mut tag = <hmac::Hmac<sha2::Sha384> as digest::KeyInit>::new_from_slice(&ak)
@@ -158,11 +160,34 @@ impl PkeUnsealingVersion for V5 {
         ek.update(pk_bytes);
         let (ek, n) = ek.finalize().split::<U32>();
 
-        ctr::Ctr64BE::<aes::Aes256>::new(&ek, &n).apply_keystream(edk);
+        Cipher::new(&ek, &n).apply_keystream(edk);
 
         let key = LocalKey(*edk);
         #[cfg(feature = "zeroize")]
         zeroize::Zeroize::zeroize(edk);
         Ok(key)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cipher::{BlockCipherEncrypt, KeyInit, KeyIvInit};
+
+    #[test]
+    fn counter_carries_into_the_upper_half() {
+        let key = [7u8; 32];
+        let mut nonce = [0u8; 16];
+        nonce[8..].fill(0xff);
+        let mut actual = [0u8; 32];
+        Cipher::new(&key.into(), &nonce.into()).apply_keystream(&mut actual);
+
+        let aes = aes::Aes256::new(&key.into());
+        let mut first = nonce.into();
+        aes.encrypt_block(&mut first);
+        let mut second = (u128::from_be_bytes(nonce) + 1).to_be_bytes().into();
+        aes.encrypt_block(&mut second);
+        assert_eq!(&actual[..16], first.as_slice());
+        assert_eq!(&actual[16..], second.as_slice());
     }
 }
