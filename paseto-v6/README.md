@@ -19,8 +19,8 @@ key wrapping, and public-key sealing.
 
 ```toml
 [dependencies]
-paseto-v6 = "0.1.0-rc.1"
-paseto-json = "0.1.0-rc.11"
+paseto-v6 = "0.1.0-rc.2"
+paseto-json = "0.1.0-rc.12"
 ```
 
 ```rust

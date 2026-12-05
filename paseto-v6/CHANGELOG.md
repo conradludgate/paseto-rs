@@ -16,6 +16,6 @@
 
 - Initial release candidate for PASETO v6 public and local tokens, using ML-DSA-44 signatures.
 - PASERK plaintext keys, key IDs, password/symmetric wrapping and sealing, aligned
-  with post-quantum draft `bef4d29`.
+  with PASERK specification revision `bef4d29`.
 - Validate password-wrapped payload lengths before deriving keys.
 - Round Argon2 memory bytes down to KiB while authenticating the original byte count.

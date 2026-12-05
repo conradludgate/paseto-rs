@@ -51,7 +51,7 @@ pub trait SealingVersion<P: Purpose>: UnsealingVersion<P> + HasKey<P::SealingKey
     /// Do not call this method directly. Use [`UnsealedToken::seal`](crate::tokens::UnsealedToken::seal) instead.
     ///
     /// `payload` arrives as `nonce || plaintext`. The implementer seals in place
-    /// and appends the [`tag`](Self::Tag).
+    /// and appends the [`tag`](UnsealingVersion::Tag).
     fn dangerous_seal_with_nonce(
         key: &SealingKeyInner<Self, P>,
         encoding: &'static str,

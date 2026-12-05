@@ -108,7 +108,7 @@ pub mod core;
 
 pub use paseto_core::PasetoError;
 
-/// A token with publically readable data, but not yet verified
+/// A token with publicly readable data, but not yet verified
 #[cfg(feature = "verifying")]
 pub type SignedToken<M, F = ()> = paseto_core::SignedToken<core::V5, M, F>;
 /// A token with secret data
@@ -151,12 +151,12 @@ pub type KeyText<K> = paseto_core::paserk::KeyText<core::V5, K>;
 #[cfg(feature = "pke")]
 pub type SealedKey = paseto_core::paserk::SealedKey<core::V5>;
 
-/// An password encrypted [`LocalKey`].
+/// A password-encrypted [`LocalKey`].
 #[cfg(feature = "pbkw")]
 pub type PasswordWrappedLocalKey =
     paseto_core::paserk::PasswordWrappedKey<core::V5, paseto_core::version::Local>;
 
-/// An password encrypted [`SecretKey`].
+/// A password-encrypted [`SecretKey`].
 #[cfg(all(feature = "pbkw", feature = "signing"))]
 pub type PasswordWrappedSecretKey =
     paseto_core::paserk::PasswordWrappedKey<core::V5, paseto_core::version::Secret>;
