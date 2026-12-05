@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0-rc.1](https://github.com/conradludgate/paseto-rs/releases/tag/paseto-v5-v0.1.0-rc.1) - 2026-12-05
+
 ### Added
 
 - Initial release candidate for PASETO v5 public and local tokens.
