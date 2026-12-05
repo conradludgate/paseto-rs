@@ -7,9 +7,8 @@
 //! New signing keys are generated inside AWS-LC. Secret-key encodings contain
 //! the 32-byte ML-DSA seed; importing a seed preserves its existing provenance.
 //!
-//! Plaintext key encodings follow the
+//! Key encodings, IDs, wrapping and recipient sealing follow the
 //! [post-quantum PASERK draft](https://github.com/paseto-standard/paserk/pull/22).
-//! Key IDs, wrapping and sealing are not implemented by this backend.
 //!
 //! # PASERK plaintext keys
 //!
@@ -68,6 +67,39 @@
 //! # }
 //! # Ok::<(), paseto_v5_aws_lc::PasetoError>(())
 //! ```
+//!
+//! # Key IDs, wrapping and recipient sealing
+//!
+//! Generate a key ID with `id()`. Public keys implement `Display`; for local or
+//! signing keys, `expose_key().to_string()` explicitly exports the secret material.
+//! Use password or PIE wrapping to protect either kind of secret key. Sealing
+//! protects a local key for a recipient who holds the matching PKE private key.
+//!
+//! ```
+//! # #[cfg(feature = "paserk")] {
+//! use paseto_v5_aws_lc::{LocalKey, PasswordWrappedLocalKey, PieWrappedLocalKey, PkeSecretKey, SealedKey};
+//!
+//! let key = LocalKey::random()?;
+//! let id = key.id();
+//! let text = key.expose_key().to_string();
+//! let restored: LocalKey = text.parse()?;
+//! assert_eq!(restored.id().as_bytes(), id.as_bytes());
+//!
+//! let wrapping_key = LocalKey::random()?;
+//! let text = restored.wrap_pie(&wrapping_key)?.to_string();
+//! let key = text.parse::<PieWrappedLocalKey>()?.unwrap(&wrapping_key)?;
+//!
+//! let password = b"example passphrase";
+//! let text = key.password_wrap(password)?.to_string();
+//! let key = text.parse::<PasswordWrappedLocalKey>()?.unwrap(password)?;
+//!
+//! let recipient = PkeSecretKey::random()?;
+//! let text = key.seal(&recipient.public_key())?.to_string();
+//! let key = text.parse::<SealedKey>()?.unseal(&recipient)?;
+//! assert_eq!(key.id().as_bytes(), id.as_bytes());
+//! # }
+//! # Ok::<(), paseto_v5_aws_lc::PasetoError>(())
+//! ```
 #![forbid(unsafe_code)]
 
 #[cfg(all(feature = "decrypting", feature = "zeroize"))]
@@ -111,8 +143,46 @@ pub type PublicKey = paseto_core::PublicKey<core::V5>;
 #[cfg(feature = "signing")]
 pub type SecretKey = paseto_core::SecretKey<core::V5>;
 
+/// Public key used for [`sealing`](LocalKey::seal) a [`LocalKey`] for a recipient.
+///
+/// Persist this KEM key as raw bytes. The draft's `.public` encoding is for ML-DSA keys.
+#[cfg(feature = "pke")]
+pub type PkePublicKey = paseto_core::PkePublicKey<core::V5>;
+/// Private key used for [`unsealing`](SealedKey::unseal) a sealed [`LocalKey`].
+///
+/// AWS-LC exports the expanded 3168-byte ML-KEM-1024 decapsulation key.
+/// Store its raw bytes separately from ML-DSA signing seeds.
+#[cfg(feature = "pke")]
+pub type PkeSecretKey = paseto_core::PkeSecretKey<core::V5>;
+
+/// A short ID for a key.
+#[cfg(feature = "id")]
+pub type KeyId<K> = paseto_core::paserk::KeyId<core::V5, K>;
 /// A plaintext encoding of a key.
 pub type KeyText<K> = paseto_core::paserk::KeyText<core::V5, K>;
+/// An asymmetrically encrypted [`LocalKey`].
+#[cfg(feature = "pke")]
+pub type SealedKey = paseto_core::paserk::SealedKey<core::V5>;
+
+/// A password-encrypted [`LocalKey`].
+#[cfg(feature = "pbkw")]
+pub type PasswordWrappedLocalKey =
+    paseto_core::paserk::PasswordWrappedKey<core::V5, paseto_core::version::Local>;
+
+/// A password-encrypted [`SecretKey`].
+#[cfg(all(feature = "pbkw", feature = "signing"))]
+pub type PasswordWrappedSecretKey =
+    paseto_core::paserk::PasswordWrappedKey<core::V5, paseto_core::version::Secret>;
+
+/// A symmetrically wrapped [`LocalKey`].
+#[cfg(feature = "pie-wrap")]
+pub type PieWrappedLocalKey =
+    paseto_core::paserk::PieWrappedKey<core::V5, paseto_core::version::Local>;
+
+/// A symmetrically wrapped [`SecretKey`].
+#[cfg(all(feature = "pie-wrap", feature = "signing"))]
+pub type PieWrappedSecretKey =
+    paseto_core::paserk::PieWrappedKey<core::V5, paseto_core::version::Secret>;
 
 #[cfg(all(test, feature = "fips"))]
 #[test]

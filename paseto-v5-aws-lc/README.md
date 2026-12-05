@@ -17,9 +17,8 @@ the 32-byte ML-DSA seed; importing a seed preserves its existing provenance.
 
 ## PASERK plaintext keys
 
-Plaintext key encodings follow the
+PASERK operations follow the
 [post-quantum PASERK draft](https://github.com/paseto-standard/paserk/pull/22).
-Key IDs, wrapping and sealing are not implemented by this backend.
 
 PASERK encodes keys as strings starting with `k5.`. A `k5.local.` or
 `k5.secret.` string contains the secret key material in plaintext.
@@ -82,3 +81,37 @@ fn main() -> Result<(), paseto_v5_aws_lc::PasetoError> {
     Ok(())
 }
 ```
+
+## Key IDs, wrapping and recipient sealing
+
+| Purpose | Write | Read or recover |
+| --- | --- | --- |
+| Export a public key | `public_key.to_string()` | `text.parse::<PublicKey>()?` |
+| Export a local or signing key | `key.expose_key().to_string()` | Parse as `LocalKey` or `SecretKey` |
+| Identify a key | `key.id().to_string()` | Match against the ID of a known key |
+| Wrap a local or signing key with a separate local key | `key.wrap_pie(&wrapping_key)?` | `wrapped.unwrap(&wrapping_key)?` |
+| Wrap a local or signing key with a password | `key.password_wrap(password)?` | `wrapped.unwrap(password)?` |
+| Seal a local key for a recipient | `key.seal(&recipient_public_key)?` | `sealed.unseal(&recipient_secret_key)?` |
+
+With default features these operations are available together. For a smaller build,
+select `id`, `pie-wrap`, `pbkw`, or `pke` individually.
+
+For example, send a sealed key as text and recover it with the recipient's private key.
+
+```rust
+use paseto_v5_aws_lc::{LocalKey, PkeSecretKey, SealedKey};
+
+fn main() -> Result<(), paseto_v5_aws_lc::PasetoError> {
+    let recipient = PkeSecretKey::random()?;
+    let key = LocalKey::random()?;
+    let id = key.id();
+    let text = key.seal(&recipient.public_key())?.to_string();
+    let recovered = text.parse::<SealedKey>()?.unseal(&recipient)?;
+    assert_eq!(recovered.id().to_string(), id.to_string());
+    Ok(())
+}
+```
+
+Exchange the 1568-byte ML-KEM-1024 public key with senders. AWS-LC stores
+the recipient private key as a 3168-byte expanded key, while `paseto-v5` stores
+a 64-byte seed. Use the originating backend to reload its private key.
