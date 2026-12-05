@@ -19,6 +19,9 @@ fn main() {
     add_all_tests::<paseto_v3_aws_lc::core::V3>("paseto-v3-aws-lc", &mut tests);
     add_all_tests::<paseto_v4::core::V4>("paseto-v4", &mut tests);
     add_all_tests::<paseto_v4_sodium::core::V4>("paseto-v4-sodium", &mut tests);
+    add_all_tests::<paseto_v5::core::V5>("paseto-v5", &mut tests);
+    add_all_tests::<paseto_v5_aws_lc::core::V5>("paseto-v5-aws-lc", &mut tests);
+    add_all_tests::<paseto_v6::core::V6>("paseto-v6", &mut tests);
 
     libtest_mimic::run(&args, tests).exit();
 }

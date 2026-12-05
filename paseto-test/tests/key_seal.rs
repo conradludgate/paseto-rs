@@ -13,12 +13,19 @@ fn main() {
 
     let mut tests = vec![];
 
-    SealTest::<paseto_v1::core::V1>::add_tests("paseto-v1", &mut tests);
-    SealTest::<paseto_v2::core::V2>::add_tests("paseto-v2", &mut tests);
-    SealTest::<paseto_v3::core::V3>::add_tests("paseto-v3", &mut tests);
-    SealTest::<paseto_v3_aws_lc::core::V3>::add_tests("paseto-v3-aws-lc", &mut tests);
-    SealTest::<paseto_v4::core::V4>::add_tests("paseto-v4", &mut tests);
-    SealTest::<paseto_v4_sodium::core::V4>::add_tests("paseto-v4-sodium", &mut tests);
+    SealTest::<paseto_v1::core::V1>::add_tests("paseto-v1", &mut tests, decode_key);
+    SealTest::<paseto_v2::core::V2>::add_tests("paseto-v2", &mut tests, decode_key);
+    SealTest::<paseto_v3::core::V3>::add_tests("paseto-v3", &mut tests, decode_key);
+    SealTest::<paseto_v3_aws_lc::core::V3>::add_tests("paseto-v3-aws-lc", &mut tests, decode_key);
+    SealTest::<paseto_v4::core::V4>::add_tests("paseto-v4", &mut tests, decode_key);
+    SealTest::<paseto_v4_sodium::core::V4>::add_tests("paseto-v4-sodium", &mut tests, decode_key);
+    SealTest::<paseto_v5::core::V5>::add_tests("paseto-v5", &mut tests, decode_key);
+    SealTest::<paseto_v5_aws_lc::core::V5>::add_tests(
+        "paseto-v5-aws-lc",
+        &mut tests,
+        decode_aws_lc_v5,
+    );
+    SealTest::<paseto_v6::core::V6>::add_tests("paseto-v6", &mut tests, decode_key);
 
     libtest_mimic::run(&args, tests).exit();
 }
@@ -30,8 +37,7 @@ enum SealTest<V: PkeUnsealingVersion + PkeSealingVersion> {
     Success {
         #[expect(unused)]
         expect_fail: Bool<false>,
-        #[serde(deserialize_with = "paseto_test::deserialize_key")]
-        sealing_secret_key: Key<V, PkeSecret>,
+        sealing_secret_key: String,
         #[serde(deserialize_with = "paseto_test::deserialize_key")]
         sealing_public_key: Key<V, PkePublic>,
         #[serde(deserialize_with = "paseto_test::deserialize_key")]
@@ -56,15 +62,24 @@ where
     <V as HasKey<PkePublic>>::Key: Send,
     <V as HasKey<PkeSecret>>::Key: Send,
 {
-    fn add_tests(name: &str, tests: &mut Vec<Trial>) {
-        let test_file: TestFile<Self> = read_test(&format!("{}.seal.json", V::PASERK_HEADER,));
+    fn add_tests(
+        name: &str,
+        tests: &mut Vec<Trial>,
+        decode_recipient: fn(String) -> Result<Key<V, PkeSecret>, Failed>,
+    ) {
+        let test_file: TestFile<Self> = read_test(&format!("{}.seal.json", V::PASERK_HEADER));
         for test in test_file.tests {
             let name = format!("{name}::{}", test.name);
-            tests.push(Trial::test(name, move || test.get_test().test()));
+            tests.push(Trial::test(name, move || {
+                test.get_test().test(decode_recipient)
+            }));
         }
     }
 
-    fn test(self) -> Result<(), Failed> {
+    fn test(
+        self,
+        decode_recipient: fn(String) -> Result<Key<V, PkeSecret>, Failed>,
+    ) -> Result<(), Failed> {
         match self {
             Self::Success {
                 sealing_secret_key,
@@ -73,6 +88,7 @@ where
                 paserk,
                 ..
             } => {
+                let sealing_secret_key = decode_recipient(sealing_secret_key)?;
                 let sealed: SealedKey<V> = paserk.parse()?;
                 let key = sealed.unseal(&sealing_secret_key)?;
 
@@ -96,9 +112,7 @@ where
                     Err(_) => return Ok(()),
                 };
 
-                let sealing_secret_key = match paseto_test::deserialize_key(
-                    serde_json::Value::String(sealing_secret_key),
-                ) {
+                let sealing_secret_key = match decode_recipient(sealing_secret_key) {
                     Ok(key) => key,
                     Err(_) => return Ok(()),
                 };
@@ -110,4 +124,20 @@ where
             }
         }
     }
+}
+
+fn decode_key<V: HasKey<PkeSecret>>(input: String) -> Result<Key<V, PkeSecret>, Failed> {
+    Ok(paseto_test::deserialize_key(serde_json::Value::String(
+        input,
+    ))?)
+}
+
+// The vectors contain ML-KEM seeds. AWS-LC imports expanded FIPS 203 decapsulation keys.
+#[allow(deprecated)]
+fn decode_aws_lc_v5(input: String) -> Result<paseto_v5_aws_lc::PkeSecretKey, Failed> {
+    use ml_kem::{DecapsulationKey1024, ExpandedKeyEncoding, Seed};
+    let bytes = hex::decode(input)?;
+    let seed = Seed::try_from(bytes.as_slice()).map_err(|_| "invalid ML-KEM seed")?;
+    let expanded = DecapsulationKey1024::from_seed(seed).to_expanded_bytes();
+    Ok(paseto_v5_aws_lc::KeyText::from_raw_bytes(&expanded).try_into()?)
 }
