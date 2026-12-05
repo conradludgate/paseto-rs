@@ -5,9 +5,8 @@ libsodium based PASETO V4 implementation.
 ## Examples
 
 ```rust
-use paseto_v4_sodium::UnsignedToken;
-use paseto_v4_sodium::key::{SecretKey, SealingKey};
-use paseto_json::RegisteredClaims;
+use paseto_v4_sodium::{PublicKey, SecretKey, SignedToken, UnsignedToken};
+use paseto_json::{ForSubject, FromIssuer, HasExpiry, RegisteredClaims, Time, Validate};
 use std::time::Duration;
 
 // init libsodium
@@ -32,12 +31,6 @@ let token = signed_token.to_string();
 // serialize the public key.
 let key = public_key.to_string();
 // "k4.public.xRPdFzRvXY-H-6L3S2I3_TmdMKu6XwLKLSR10lZ-yfk"
-```
-
-```rust
-use paseto_v4_sodium::SignedToken;
-use paseto_v4_sodium::key::PublicKey;
-use paseto_json::{RegisteredClaims, Time, HasExpiry, FromIssuer, ForSubject, Validate};
 
 // parse the token
 let signed_token: SignedToken<RegisteredClaims> = token.parse().unwrap();

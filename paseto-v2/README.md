@@ -5,9 +5,8 @@ RustCrypto based PASETO V2 implementation.
 ## Examples
 
 ```rust
-use paseto_v2::UnsignedToken;
-use paseto_v2::key::{SecretKey, SealingKey};
-use paseto_json::RegisteredClaims;
+use paseto_v2::{PublicKey, SecretKey, SignedToken, UnsignedToken};
+use paseto_json::{ForSubject, FromIssuer, HasExpiry, RegisteredClaims, Time, Validate};
 use std::time::Duration;
 
 // create a new keypair
@@ -29,12 +28,6 @@ let token = signed_token.to_string();
 // serialize the public key.
 let key = public_key.to_string();
 // "k2.public..."
-```
-
-```rust
-use paseto_v2::SignedToken;
-use paseto_v2::key::PublicKey;
-use paseto_json::{RegisteredClaims, Time, HasExpiry, FromIssuer, ForSubject, Validate};
 
 // parse the token
 let signed_token: SignedToken<RegisteredClaims> = token.parse().unwrap();

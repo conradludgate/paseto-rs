@@ -1,6 +1,7 @@
 //! PASETO v1 (RustCrypto)
 //!
 //! ```
+//! # #[cfg(feature = "signing")] {
 //! use paseto_v1::{SignedToken, UnsignedToken, SecretKey, PublicKey};
 //! use paseto_json::{RegisteredClaims, Time, HasExpiry, FromIssuer, ForSubject, Validate};
 //! use std::time::Duration;
@@ -39,6 +40,7 @@
 //!     .and_then(FromIssuer("https://paseto.conrad.cafe/"))
 //!     .and_then(ForSubject("conradludgate"));
 //! let verified_token = signed_token.verify(&public_key, &validation).unwrap();
+//! # }
 //! ```
 #![forbid(unsafe_code)]
 

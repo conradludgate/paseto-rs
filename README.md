@@ -5,21 +5,35 @@
 
 ## Crates
 
-* `paseto-core`, contains core types and traits common to all versions of PASETO
-* `paseto-json`, a serde-json based companion, since all current versions of PASETO require JSON.
-* `paseto-v3`, a RustCrypto based implementation of PASETO v3
-* `paseto-v3-aws-lc`, an aws-lc-rs based implementation of PASETO v3
-* `paseto-v4`, a RustCrypto based implementation of PASETO v4
-* `paseto-v4-sodium`, a libsodium based implementation of PASETO v4
-* `paseto-v5`, a RustCrypto based implementation of post-quantum PASETO v5 (ML-DSA-87)
-* `paseto-v5-aws-lc`, an AWS-LC based implementation of PASETO v5, with optional FIPS support
-* `paseto-v6`, a RustCrypto based implementation of post-quantum PASETO v6 (ML-DSA-44)
+* [`paseto-core`](https://docs.rs/paseto-core), contains core types and traits common to all versions of PASETO
+* [`paseto-json`](paseto-json/README.md), a serde-json based companion, since all current versions of PASETO require JSON.
+* [`paseto-v1`](paseto-v1/README.md) and [`paseto-v2`](paseto-v2/README.md), RustCrypto implementations for applications that use v1 or v2 tokens
+* [`paseto-v3`](paseto-v3/README.md), a RustCrypto based implementation of PASETO v3
+* [`paseto-v3-aws-lc`](paseto-v3-aws-lc/README.md), an aws-lc-rs based implementation of PASETO v3
+* [`paseto-v4`](paseto-v4/README.md), a RustCrypto based implementation of PASETO v4
+* [`paseto-v4-sodium`](paseto-v4-sodium/README.md), a libsodium based implementation of PASETO v4
+* [`paseto-v5`](paseto-v5/README.md), a RustCrypto based implementation of post-quantum PASETO v5 (ML-DSA-87)
+* [`paseto-v5-aws-lc`](paseto-v5-aws-lc/README.md), an AWS-LC based implementation of PASETO v5, with optional FIPS support
+* [`paseto-v6`](paseto-v6/README.md), a RustCrypto based implementation of post-quantum PASETO v6 (ML-DSA-44)
 
 The RustCrypto v5/v6 PASERK APIs follow the [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22). The AWS-LC v5 backend supports plaintext key encodings.
 
 These are release candidates. V5/v6 public-token tests include cross-implementation checks against AWS-LC; official v5/v6 test vectors are not yet available. This validation is not an independent security audit.
 
 ## Examples
+
+Choose the crate for the version your application accepts. A `public` token carries
+readable claims signed by a secret key. Give verifiers the corresponding public
+key. A `local` token encrypts and authenticates the claims with a shared key.
+Anyone who can decrypt a local token can also issue one.
+
+The example below uses the default features of these two crates.
+
+```toml
+[dependencies]
+paseto-v4 = "0.1.0-rc.11"
+paseto-json = "0.1.0-rc.11"
+```
 
 ```rust
 use paseto_v4::UnsignedToken;

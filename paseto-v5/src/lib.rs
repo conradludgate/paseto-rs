@@ -7,6 +7,12 @@
 //!
 //! v5.local uses HKDF-SHA384 / AES-256-CTR / HMAC-SHA384, as in v3.local.
 //! v5.public uses ML-DSA-87 (FIPS 204) with 32-byte secret seeds.
+//!
+//! Enable `verifying` to consume public tokens or `decrypting` to consume
+//! local tokens. Parsing checks the token format. To obtain the claims, call
+//! [`verify`](paseto_core::SignedToken::verify) with the issuer's public key or
+//! [`decrypt`](paseto_core::EncryptedToken::decrypt) with the shared local key.
+//! Both operations apply the supplied claims validator before returning.
 #![forbid(unsafe_code)]
 #![no_std]
 
