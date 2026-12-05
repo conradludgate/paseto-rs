@@ -4,12 +4,11 @@ PASETO v6 (RustCrypto), post-quantum.
 
 Implements [PASETO v6](https://github.com/paseto-standard/paseto-spec/blob/master/docs/01-Protocol-Versions/Version6.md).
 Its PASERK APIs implement the
-[post-quantum draft](https://github.com/paseto-standard/paserk/pull/22)
-and may change as the specification is finalized.
+[PASERK specification](https://github.com/paseto-standard/paserk/tree/a2ecad241aebc4b2e861a4f37c0a165d0c0d4f4a).
 
 v6.local uses BLAKE2b / XChaCha20, as in v4.local.
 v6.public uses ML-DSA-44 (FIPS 204) with 32-byte secret seeds.
-Draft v6 PKE uses X-Wing (X25519 + ML-KEM-768).
+PASERK v6 PKE uses X-Wing (X25519 + ML-KEM-768).
 
 The default features support issuing and consuming both token purposes. For a
 consumer, disable default features and select `verifying` for public tokens or

@@ -2,8 +2,7 @@
 //!
 //! Implements [PASETO v5](https://github.com/paseto-standard/paseto-spec/blob/master/docs/01-Protocol-Versions/Version5.md).
 //! Its PASERK APIs implement the
-//! [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22)
-//! and may change as the specification is finalized.
+//! [PASERK specification](https://github.com/paseto-standard/paserk/tree/a2ecad241aebc4b2e861a4f37c0a165d0c0d4f4a).
 //!
 //! v5.local uses HKDF-SHA384 / AES-256-CTR / HMAC-SHA384, as in v3.local.
 //! v5.public uses ML-DSA-87 (FIPS 204) with 32-byte secret seeds.
@@ -134,12 +133,12 @@ pub type SecretKey = paseto_core::SecretKey<core::V5>;
 
 /// Public key used for [`sealing`](LocalKey::seal) a [`LocalKey`] for a recipient.
 ///
-/// Persist this KEM key as raw bytes. The draft's `.public` encoding is for ML-DSA keys.
+/// Persist this KEM key as raw bytes. The specification's `.public` encoding is for ML-DSA keys.
 #[cfg(feature = "pke")]
 pub type PkePublicKey = paseto_core::PkePublicKey<core::V5>;
 /// Private key used for [`unsealing`](SealedKey::unseal) a sealed [`LocalKey`].
 ///
-/// Persist this KEM key as raw bytes. The draft's `.secret` encoding is for ML-DSA seeds.
+/// Persist this KEM key as raw bytes. The specification's `.secret` encoding is for ML-DSA seeds.
 #[cfg(feature = "pke")]
 pub type PkeSecretKey = paseto_core::PkeSecretKey<core::V5>;
 

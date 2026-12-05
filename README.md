@@ -18,9 +18,9 @@
 
 All backends support plaintext PASERK key encodings, key IDs, password and symmetric key wrapping, and sealing a local key for a recipient.
 
-The v5/v6 PASERK APIs follow the [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22).
+The v5/v6 PASERK APIs follow the [PASERK specification](https://github.com/paseto-standard/paserk/tree/a2ecad241aebc4b2e861a4f37c0a165d0c0d4f4a).
 
-These are release candidates. V5/v6 public-token tests include cross-implementation checks against AWS-LC; official v5/v6 test vectors are not yet available. This validation is not an independent security audit.
+These are release candidates. V5/v6 public-token tests include cross-implementation checks against AWS-LC; upstream publishes [official v5/v6 test vectors](https://github.com/paseto-standard/test-vectors/tree/4170fae676d9769b72957fa0231a3c6d865e6dad). This validation is not an independent security audit.
 
 ## Examples
 

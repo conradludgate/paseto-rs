@@ -4,7 +4,7 @@ version = "0.1.0-rc.2"
 edition = "2024"
 authors = ["Conrad Ludgate <conradludgate@gmail.com>"]
 repository = "https://github.com/conradludgate/paseto-rs"
-description = "PASETO V6 (ML-DSA-44) and draft PASERK V6 (X-Wing) based on RustCrypto"
+description = "PASETO V6 (ML-DSA-44) and PASERK V6 (X-Wing) based on RustCrypto"
 license = "Apache-2.0"
 
 [features]
