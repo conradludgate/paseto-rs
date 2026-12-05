@@ -1821,6 +1821,7 @@ dependencies = [
  "paseto-core",
  "paseto-json",
  "pkcs8 0.11.0",
+ "zerocopy",
  "zeroize",
 ]
 
