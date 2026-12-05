@@ -1,3 +1,28 @@
 [workspace]
 release_always = false
 git_release_type = "auto"
+
+# AWS-LC's FIPS and non-FIPS backends must be checked separately.
+[[package]]
+name = "paseto-v3-aws-lc"
+semver_check_features = [
+    [],
+    ["default"],
+    ["default", "zeroize"],
+    ["default", "non-fips"],
+    ["default", "non-fips", "zeroize"],
+    ["default", "fips"],
+    ["default", "fips", "zeroize"],
+]
+
+[[package]]
+name = "paseto-v5-aws-lc"
+semver_check_features = [
+    [],
+    ["default"],
+    ["default", "zeroize"],
+    ["default", "non-fips"],
+    ["default", "non-fips", "zeroize"],
+    ["default", "fips"],
+    ["default", "fips", "zeroize"],
+]
