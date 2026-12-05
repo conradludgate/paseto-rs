@@ -16,7 +16,9 @@
 * [`paseto-v5-aws-lc`](paseto-v5-aws-lc/README.md), an AWS-LC based implementation of PASETO v5, with optional FIPS support
 * [`paseto-v6`](paseto-v6/README.md), a RustCrypto based implementation of post-quantum PASETO v6 (ML-DSA-44)
 
-The RustCrypto v5/v6 PASERK APIs follow the [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22). The AWS-LC v5 backend supports plaintext key encodings.
+All backends support plaintext PASERK key encodings. The RustCrypto backends, AWS-LC v3 and libsodium v4 also support key IDs, password and symmetric key wrapping, and sealing a local key for a recipient.
+
+The RustCrypto v5/v6 PASERK APIs follow the [post-quantum draft](https://github.com/paseto-standard/paserk/pull/22).
 
 These are release candidates. V5/v6 public-token tests include cross-implementation checks against AWS-LC; official v5/v6 test vectors are not yet available. This validation is not an independent security audit.
 

@@ -64,3 +64,33 @@ fn main() -> Result<(), paseto_v3_aws_lc::PasetoError> {
     Ok(())
 }
 ```
+
+## PASERK keys
+
+PASERK encodes keys as strings starting with `k3.`. A `k3.local.` or
+`k3.secret.` string contains the secret key material in plaintext.
+
+| Purpose | Write | Read or recover |
+| --- | --- | --- |
+| Export a public key | `public_key.to_string()` | `text.parse::<PublicKey>()?` |
+| Export a local or signing key | `key.expose_key().to_string()` | Parse as `LocalKey` or `SecretKey` |
+| Identify a key | `key.id().to_string()` | Match against the ID of a known key |
+| Wrap a local or signing key with a separate local key | `key.wrap_pie(&wrapping_key)?` | `wrapped.unwrap(&wrapping_key)?` |
+| Wrap a local or signing key with a password | `key.password_wrap(password)?` | `wrapped.unwrap(password)?` |
+| Seal a local key for a recipient | `key.seal(&recipient_public_key)?` | `sealed.unseal(&recipient_secret_key)?` |
+
+For example, send a sealed key as text and recover it with the recipient's private key.
+
+```rust
+use paseto_v3_aws_lc::{LocalKey, PkeSecretKey, SealedKey};
+
+fn main() -> Result<(), paseto_v3_aws_lc::PasetoError> {
+    let recipient = PkeSecretKey::random()?;
+    let key = LocalKey::random()?;
+    let id = key.id();
+    let text = key.seal(&recipient.public_key())?.to_string();
+    let recovered = text.parse::<SealedKey>()?.unseal(&recipient)?;
+    assert_eq!(recovered.id().to_string(), id.to_string());
+    Ok(())
+}
+```

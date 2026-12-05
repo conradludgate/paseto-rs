@@ -64,6 +64,42 @@
 //! # }
 //! # Ok::<(), paseto_v3::PasetoError>(())
 //! ```
+//!
+//! # PASERK keys
+//!
+//! Generate a key ID with `id()`. Public keys implement `Display`; for local or
+//! signing keys, `expose_key().to_string()` explicitly exports the secret material.
+//! Use password or PIE wrapping to protect either kind of secret key. Sealing
+//! protects a local key for a recipient who holds the matching PKE private key.
+//!
+//! ```
+//! # #[cfg(feature = "paserk")] {
+//! use paseto_v3::{core::V3, LocalKey, PkeSecretKey, SealedKey};
+//! use paseto_core::{paserk::{PasswordWrappedKey, PieWrappedKey}, version::Local};
+//! type PasswordWrappedLocalKey = PasswordWrappedKey<V3, Local>;
+//! type PieWrappedLocalKey = PieWrappedKey<V3, Local>;
+//!
+//! let key = LocalKey::random()?;
+//! let id = key.id();
+//! let text = key.expose_key().to_string();
+//! let restored: LocalKey = text.parse()?;
+//! assert_eq!(restored.id().as_bytes(), id.as_bytes());
+//!
+//! let wrapping_key = LocalKey::random()?;
+//! let text = restored.wrap_pie(&wrapping_key)?.to_string();
+//! let key = text.parse::<PieWrappedLocalKey>()?.unwrap(&wrapping_key)?;
+//!
+//! let password = b"example passphrase";
+//! let text = key.password_wrap(password)?.to_string();
+//! let key = text.parse::<PasswordWrappedLocalKey>()?.unwrap(password)?;
+//!
+//! let recipient = PkeSecretKey::random()?;
+//! let text = key.seal(&recipient.public_key())?.to_string();
+//! let key = text.parse::<SealedKey>()?.unseal(&recipient)?;
+//! assert_eq!(key.id().as_bytes(), id.as_bytes());
+//! # }
+//! # Ok::<(), paseto_v3::PasetoError>(())
+//! ```
 #![forbid(unsafe_code)]
 #![no_std]
 

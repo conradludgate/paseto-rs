@@ -15,18 +15,25 @@ paseto-json = "0.1.0-rc.11"
 New signing keys are generated inside AWS-LC. Secret-key encodings contain
 the 32-byte ML-DSA seed; importing a seed preserves its existing provenance.
 
+## PASERK plaintext keys
+
 Plaintext key encodings follow the
 [post-quantum PASERK draft](https://github.com/paseto-standard/paserk/pull/22).
 Key IDs, wrapping and sealing are not implemented by this backend.
 
-Use `expose_key` when you need the secret seed to store or transfer a signing key.
+PASERK encodes keys as strings starting with `k5.`. A `k5.local.` or
+`k5.secret.` string contains the secret key material in plaintext.
+Serialize a public key with `public_key.to_string()`. For local and secret keys,
+export explicitly with `expose_key()`. Parse the text back into the matching key type.
 
 ```rust
 use paseto_v5_aws_lc::{KeyText, SecretKey};
 
 fn main() -> Result<(), paseto_v5_aws_lc::PasetoError> {
     let key = SecretKey::random()?;
-    let encoded = key.expose_key();
+    let text = key.expose_key().to_string();
+    let restored: SecretKey = text.parse()?;
+    let encoded = restored.expose_key();
     let imported: SecretKey = KeyText::from_raw_bytes(encoded.as_raw_bytes()).try_into()?;
     assert_eq!(imported.public_key().to_string(), key.public_key().to_string());
     Ok(())

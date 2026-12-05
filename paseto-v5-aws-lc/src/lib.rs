@@ -11,14 +11,20 @@
 //! [post-quantum PASERK draft](https://github.com/paseto-standard/paserk/pull/22).
 //! Key IDs, wrapping and sealing are not implemented by this backend.
 //!
-//! Raw keys can be imported and exported through the existing key-text API:
+//! # PASERK plaintext keys
+//!
+//! Format a public key with `to_string()`. For local and secret keys,
+//! `expose_key().to_string()` exports the secret material in plaintext.
+//! Parse that text into the corresponding key type. Use [`KeyText`] for raw bytes:
 //!
 //! ```
 //! # #[cfg(feature = "signing")] {
 //! use paseto_v5_aws_lc::{KeyText, SecretKey};
 //! let seed = [7; 32];
 //! let key: SecretKey = KeyText::from_raw_bytes(&seed).try_into()?;
-//! assert_eq!(key.expose_key().as_raw_bytes(), &seed);
+//! let text = key.expose_key().to_string();
+//! let restored: SecretKey = text.parse()?;
+//! assert_eq!(restored.expose_key().as_raw_bytes(), &seed);
 //! # }
 //! # Ok::<(), paseto_v5_aws_lc::PasetoError>(())
 //! ```
