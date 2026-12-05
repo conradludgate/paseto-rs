@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-rc.12](https://github.com/conradludgate/paseto-rs/compare/paseto-v1-v0.1.0-rc.11...paseto-v1-v0.1.0-rc.12) - 2026-12-05
+
+### Other
+
+- show PASERK key operations for each backend
+- show both token purposes in every backend
+- add package guides and correct key imports
+
 ## [0.1.0-rc.11](https://github.com/conradludgate/paseto-rs/compare/paseto-v1-v0.1.0-rc.10...paseto-v1-v0.1.0-rc.11) - 2026-12-05
 
 ### Other
