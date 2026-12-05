@@ -1,3 +1,18 @@
+//! JSON payloads and footers for PASETO.
+//!
+//! Wrap a Serde type in [`Json`] to use it as a token payload or footer.
+//! The default `claims` feature also provides `RegisteredClaims` and validators
+//! for the standard fields. Compose validators with [`Validate::and_then`] and
+//! pass the result to the token's `verify` or `decrypt` method.
+//!
+//! ```
+//! # #[cfg(feature = "claims")] {
+//! use paseto_json::{ForAudience, HasExpiry, Time, Validate};
+//!
+//! // Check time bounds, require an expiry, and match the intended recipient.
+//! let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+//! # }
+//! ```
 #![forbid(unsafe_code)]
 
 use std::error::Error;
