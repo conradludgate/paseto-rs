@@ -13,18 +13,17 @@ use crate::{
     UnsignedToken, version,
 };
 
-/// An unsealed token.
+/// The claims and footer of a token, accessible as Rust values.
 ///
-/// This represents a PASETO which has had signatures or encryption validated.
-/// Using one of the following aliases is suggested
-/// * [`UnsignedToken`] - A [`public`](version::Public) PASETO which has had signature validated.
-/// * [`UnencryptedToken`] - A [`local`](version::Local) PASETO which has successfully been decrypted.
-///
-/// This type is un-serializable as it isn't sealed. For that you will want [`SealedToken`].
+/// Use [`UnsignedToken`] to prepare claims for signing and [`UnencryptedToken`]
+/// to prepare claims for encryption. [`Self::new`] accepts the caller's claims
+/// without validation. [`SignedToken::verify`] and [`EncryptedToken::decrypt`]
+/// also return this type after authenticating the token and running the supplied validator.
+/// Sign or encrypt the token to produce a serializable [`SealedToken`].
 pub struct UnsealedToken<V, P, M, F = ()> {
-    /// The message that was contained in the token
+    /// The token claims.
     pub claims: M,
-    /// The footer that was sent with the token
+    /// The token footer.
     pub footer: F,
     pub(crate) _version: PhantomData<V>,
     pub(crate) _purpose: PhantomData<P>,
@@ -56,19 +55,10 @@ impl<V, T, M> UnsealedToken<V, T, M, ()> {
     }
 }
 
-/// A secured token.
+/// A signed or encrypted token in its serializable form.
 ///
-/// This represents a PASETO that is signed or encrypted.
-/// Using one of the following aliases is suggested
-/// * [`SignedToken`] - A [`public`](version::Public) PASETO that is signed.
-/// * [`EncryptedToken`] - A [`local`](version::Local) PASETO that is encryption.
-///
-/// This type has a payload that is currently inaccessible. To access it, you will need to
-/// decrypt/verify the contents. For that you will want [`UnsealedToken`].
-///
-/// To convert to an [`UnsealedToken`], you will need to use either
-/// * [`SignedToken::verify`]
-/// * [`EncryptedToken::decrypt`]
+/// Use [`SignedToken::verify`] for a public token or [`EncryptedToken::decrypt`]
+/// for a local token to recover the claims in an [`UnsealedToken`].
 pub struct SealedToken<V, P, M, F = ()> {
     pub(crate) payload: Box<[u8]>,
     pub(crate) encoded_footer: Box<[u8]>,
