@@ -40,3 +40,23 @@ fn main() -> Result<(), paseto_v5::PasetoError> {
     Ok(())
 }
 ```
+
+## Encrypt and decrypt a local token
+
+```rust
+use paseto_v5::{EncryptedToken, LocalKey, UnencryptedToken};
+use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+use std::time::Duration;
+
+fn main() -> Result<(), paseto_v5::PasetoError> {
+    let key = LocalKey::random()?;
+    let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+    let token = UnencryptedToken::new(claims).encrypt(&key)?.to_string();
+
+    let received: EncryptedToken<RegisteredClaims> = token.parse()?;
+    let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+    let accepted = received.decrypt(&key, &policy)?;
+    assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+    Ok(())
+}
+```

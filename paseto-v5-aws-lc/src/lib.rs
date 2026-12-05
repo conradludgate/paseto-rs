@@ -22,6 +22,46 @@
 //! # }
 //! # Ok::<(), paseto_v5_aws_lc::PasetoError>(())
 //! ```
+//!
+//! # Sign and verify a public token
+//!
+//! ```
+//! # #[cfg(feature = "signing")] {
+//! use paseto_v5_aws_lc::{SecretKey, SignedToken, UnsignedToken};
+//! use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+//! use std::time::Duration;
+//!
+//! let key = SecretKey::random()?;
+//! let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+//! let token = UnsignedToken::new(claims).sign(&key)?.to_string();
+//!
+//! let received: SignedToken<RegisteredClaims> = token.parse()?;
+//! let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+//! let accepted = received.verify(&key.public_key(), &policy)?;
+//! assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+//! # }
+//! # Ok::<(), paseto_v5_aws_lc::PasetoError>(())
+//! ```
+//!
+//! # Encrypt and decrypt a local token
+//!
+//! ```
+//! # #[cfg(feature = "encrypting")] {
+//! use paseto_v5_aws_lc::{EncryptedToken, LocalKey, UnencryptedToken};
+//! use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+//! use std::time::Duration;
+//!
+//! let key = LocalKey::random()?;
+//! let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+//! let token = UnencryptedToken::new(claims).encrypt(&key)?.to_string();
+//!
+//! let received: EncryptedToken<RegisteredClaims> = token.parse()?;
+//! let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+//! let accepted = received.decrypt(&key, &policy)?;
+//! assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+//! # }
+//! # Ok::<(), paseto_v5_aws_lc::PasetoError>(())
+//! ```
 #![forbid(unsafe_code)]
 
 #[cfg(all(feature = "decrypting", feature = "zeroize"))]

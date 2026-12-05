@@ -41,3 +41,23 @@ fn main() -> Result<(), paseto_v6::PasetoError> {
     Ok(())
 }
 ```
+
+## Sign and verify a public token
+
+```rust
+use paseto_v6::{SecretKey, SignedToken, UnsignedToken};
+use paseto_json::{ForAudience, HasExpiry, RegisteredClaims, Time, Validate};
+use std::time::Duration;
+
+fn main() -> Result<(), paseto_v6::PasetoError> {
+    let key = SecretKey::random()?;
+    let claims = RegisteredClaims::now(Duration::from_secs(300)).for_audience("inbox".into());
+    let token = UnsignedToken::new(claims).sign(&key)?.to_string();
+
+    let received: SignedToken<RegisteredClaims> = token.parse()?;
+    let policy = Time::valid_now().and_then(HasExpiry).and_then(ForAudience("inbox"));
+    let accepted = received.verify(&key.public_key(), &policy)?;
+    assert_eq!(accepted.claims.aud.as_deref(), Some("inbox"));
+    Ok(())
+}
+```
