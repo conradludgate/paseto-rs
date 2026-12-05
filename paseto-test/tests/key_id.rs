@@ -31,8 +31,8 @@ enum IdTest<V: IdVersion + HasKey<K>, K: KeyType> {
         #[expect(unused)]
         expect_fail: Bool<false>,
         paserk: String,
-        #[serde(deserialize_with = "paseto_test::deserialize_key")]
-        key: Key<V, K>,
+        #[serde(deserialize_with = "paseto_test::deserialize_key_text")]
+        key: KeyText<V, K>,
     },
     #[serde(rename_all = "kebab-case")]
     KeyFailure {
@@ -40,9 +40,9 @@ enum IdTest<V: IdVersion + HasKey<K>, K: KeyType> {
         expect_fail: Bool<true>,
         comment: String,
         #[expect(unused)]
+        #[serde(default)]
         paserk: (),
-        #[serde(deserialize_with = "paseto_test::deserialize_hex")]
-        key: Vec<u8>,
+        key: String,
     },
 }
 
@@ -74,7 +74,7 @@ where
     fn test(self) -> Result<(), Failed> {
         match self {
             IdTest::Success { paserk, key, .. } => {
-                let kid = key.id();
+                let kid = KeyId::from(&key);
                 let kid2: KeyId<V, K> = paserk.parse()?;
 
                 if kid != kid2 {
@@ -87,8 +87,8 @@ where
                 Ok(())
             }
             IdTest::KeyFailure { key, comment, .. } => {
-                match Key::try_from(KeyText::<V, K>::from_raw_bytes(&key)) {
-                    Ok(_) => Err(comment.into()),
+                match paseto_test::deserialize_key(serde_json::Value::String(key)) {
+                    Ok(Key::<V, K> { .. }) => Err(comment.into()),
                     Err(_) => Ok(()),
                 }
             }

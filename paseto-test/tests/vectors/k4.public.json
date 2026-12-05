@@ -10,14 +10,14 @@
     {
       "name": "k4.public-2",
       "expect-fail": false,
-      "key": "b7715bd661458d928654d3e832f53ff5c9480542e0e3d4c9b032c768c7ce6023",
-      "paserk": "k4.public.t3Fb1mFFjZKGVNPoMvU_9clIBULg49TJsDLHaMfOYCM"
+      "key": "707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f",
+      "paserk": "k4.public.cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjo8"
     },
     {
       "name": "k4.public-3",
       "expect-fail": false,
-      "key": "a0fbc3dc2f99a538b40fb7616a83cf4276b6cf223fff5a2c2d3236235eb87dc7",
-      "paserk": "k4.public.oPvD3C-ZpTi0D7dhaoPPQna2zyI__1osLTI2I164fcc"
+      "key": "707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e90",
+      "paserk": "k4.public.cHFyc3R1dnd4eXp7fH1-f4CBgoOEhYaHiImKi4yNjpA"
     },
     {
       "name": "k4.public-fail-1",
