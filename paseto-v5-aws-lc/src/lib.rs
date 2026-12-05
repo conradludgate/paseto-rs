@@ -7,9 +7,21 @@
 //! New signing keys are generated inside AWS-LC. Secret-key encodings contain
 //! the 32-byte ML-DSA seed; importing a seed preserves its existing provenance.
 //!
-//! This crate is unpublished. Plaintext key encodings follow the
+//! Plaintext key encodings follow the
 //! [post-quantum PASERK draft](https://github.com/paseto-standard/paserk/pull/22).
-//! Key wrapping and sealing are not implemented.
+//! Key IDs, wrapping and sealing are not implemented by this backend.
+//!
+//! Raw keys can be imported and exported through the existing key-text API:
+//!
+//! ```
+//! # #[cfg(feature = "signing")] {
+//! use paseto_v5_aws_lc::{KeyText, SecretKey};
+//! let seed = [7; 32];
+//! let key: SecretKey = KeyText::from_raw_bytes(&seed).try_into()?;
+//! assert_eq!(key.expose_key().as_raw_bytes(), &seed);
+//! # }
+//! # Ok::<(), paseto_v5_aws_lc::PasetoError>(())
+//! ```
 #![forbid(unsafe_code)]
 
 #[cfg(all(feature = "decrypting", feature = "zeroize"))]
@@ -52,6 +64,7 @@ pub type PublicKey = paseto_core::PublicKey<core::V5>;
 /// Private key used for token signing.
 #[cfg(feature = "signing")]
 pub type SecretKey = paseto_core::SecretKey<core::V5>;
+
 /// A plaintext encoding of a key.
 pub type KeyText<K> = paseto_core::paserk::KeyText<core::V5, K>;
 

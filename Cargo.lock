@@ -1793,7 +1793,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v5"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "aes",
  "cipher 0.5.1",
@@ -1815,7 +1815,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v5-aws-lc"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "aws-lc-rs",
  "paseto-core",
@@ -1825,7 +1825,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v6"
-version = "0.0.0"
+version = "0.1.0-rc.1"
 dependencies = [
  "argon2",
  "blake2 0.11.0-rc.6",
