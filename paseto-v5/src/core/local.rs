@@ -38,7 +38,7 @@ impl HasKey<Local> for V5 {
 }
 
 impl LocalKey {
-    fn keys(&self, nonce: &[u8; 32]) -> (ctr::Ctr64BE<aes::Aes256>, hmac::Hmac<sha2::Sha384>) {
+    fn keys(&self, nonce: &[u8; 32]) -> (ctr::Ctr128BE<aes::Aes256>, hmac::Hmac<sha2::Sha384>) {
         use cipher::KeyIvInit;
         use digest::KeyInit;
 
@@ -47,7 +47,7 @@ impl LocalKey {
         let (ek, n2) = ek_bytes.split::<U32>();
         let ak = secret!(kdf::<U48>(&self.0, b"paseto-auth-key-for-aead", nonce));
 
-        let cipher = ctr::Ctr64BE::<aes::Aes256>::new(&ek, &n2);
+        let cipher = ctr::Ctr128BE::<aes::Aes256>::new(&ek, &n2);
         let mac = hmac::Hmac::new_from_slice(&ak).expect("key should be valid");
         (cipher, mac)
     }

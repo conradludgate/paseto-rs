@@ -38,7 +38,7 @@ impl HasKey<Local> for V1 {
 }
 
 impl LocalKey {
-    fn keys(&self, nonce: &[u8; 32]) -> (ctr::Ctr64BE<aes::Aes256>, hmac::Hmac<sha2::Sha384>) {
+    fn keys(&self, nonce: &[u8; 32]) -> (ctr::Ctr128BE<aes::Aes256>, hmac::Hmac<sha2::Sha384>) {
         use cipher::KeyIvInit;
         use digest::KeyInit;
 
@@ -50,7 +50,7 @@ impl LocalKey {
 
         let ek_bytes: &Array<u8, U32> = &ek;
         let ak_bytes: &Array<u8, U32> = &ak;
-        let cipher = ctr::Ctr64BE::<aes::Aes256>::new(ek_bytes, n2);
+        let cipher = ctr::Ctr128BE::<aes::Aes256>::new(ek_bytes, n2);
         let mac = hmac::Hmac::new_from_slice(ak_bytes).expect("key should be valid");
         (cipher, mac)
     }
@@ -179,4 +179,28 @@ fn preauth_local(
         ],
         Context(mac),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn aes_ctr_carries_into_the_upper_half() {
+        let key = LocalKey::from_raw_bytes([0; 32]);
+        // v1 uses the first 16 nonce bytes for key derivation and the last 16 as the IV.
+        let mut nonce = [0; 32];
+        nonce[24..].fill(0xff);
+        let (mut before_carry, _) = key.keys(&nonce);
+
+        nonce[23] = 1;
+        nonce[24..].fill(0);
+        let (mut after_carry, _) = key.keys(&nonce);
+
+        let mut two_blocks = [0; 32];
+        before_carry.apply_keystream(&mut two_blocks);
+        let mut next_block = [0; 16];
+        after_carry.apply_keystream(&mut next_block);
+        assert_eq!(two_blocks[16..], next_block);
+    }
 }
