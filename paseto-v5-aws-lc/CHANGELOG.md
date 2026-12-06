@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.1.0-rc.3](https://github.com/conradludgate/paseto-rs/compare/paseto-v5-aws-lc-v0.1.0-rc.2...paseto-v5-aws-lc-v0.1.0-rc.3) - 2026-12-06
+
+### Added
+
+- *(v5-aws-lc)* support draft PASERK wrapping, sealing and IDs
+
+### Fixed
+
+- use the full PASERK v5 PIE authentication key
+
+### Other
+
+- clarify token validation and PIE wrapping keys
+- update PASERK terminology and release coverage
+- reference the merged PASERK specification
+
 - Add PASERK key IDs, PIE and password wrapping for local and signing keys,
   and ML-KEM-1024 sealing for local keys.
 
