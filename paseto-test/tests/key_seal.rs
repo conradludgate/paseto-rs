@@ -2,8 +2,8 @@ use std::str::FromStr;
 
 use libtest_mimic::{Arguments, Failed, Trial};
 use paseto_core::LocalKey;
-use paseto_core::key::{Key, KeyBackend};
-use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion, SealedKey};
+use paseto_core::key::{Key, KeyBackend, KeyType};
+use paseto_core::paserk::{KeyText, PkeSealingVersion, PkeUnsealingVersion, SealedKey};
 use paseto_core::version::{Local, PkePublic, PkeSecret};
 use paseto_test::{Bool, TestFile, eq_keys, read_test};
 use serde::Deserialize;
@@ -38,8 +38,7 @@ enum SealTest<V: PkeUnsealingVersion + PkeSealingVersion> {
         #[expect(unused)]
         expect_fail: Bool<false>,
         sealing_secret_key: String,
-        #[serde(deserialize_with = "paseto_test::deserialize_key")]
-        sealing_public_key: Key<V, PkePublic>,
+        sealing_public_key: String,
         #[serde(deserialize_with = "paseto_test::deserialize_key")]
         unsealed: LocalKey<V>,
         paserk: String,
@@ -89,6 +88,7 @@ where
                 ..
             } => {
                 let sealing_secret_key = decode_recipient(sealing_secret_key)?;
+                let sealing_public_key = decode_key::<V, PkePublic>(sealing_public_key)?;
                 let sealed: SealedKey<V> = paserk.parse()?;
                 let key = sealed.unseal(&sealing_secret_key)?;
 
@@ -126,7 +126,13 @@ where
     }
 }
 
-fn decode_key<V: KeyBackend<PkeSecret>>(input: String) -> Result<Key<V, PkeSecret>, Failed> {
+fn decode_key<V: KeyBackend<K>, K: KeyType>(input: String) -> Result<Key<V, K>, Failed> {
+    if matches!(V::HEADER, "v5" | "v6") {
+        let bytes = hex::decode(input)?;
+        let key: Key<V, K> = KeyText::from_raw_bytes(&bytes).try_into()?;
+        assert_eq!(key.expose_key().as_raw_bytes(), bytes);
+        return Ok(key);
+    }
     Ok(paseto_test::deserialize_key(serde_json::Value::String(
         input,
     ))?)
