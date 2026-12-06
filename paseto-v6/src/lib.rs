@@ -136,12 +136,14 @@ pub type SecretKey = paseto_core::SecretKey<core::V6>;
 
 /// Public key used for [`sealing`](LocalKey::seal) a [`LocalKey`] for a recipient.
 ///
-/// Persist this KEM key as raw bytes. The specification's `.public` encoding is for ML-DSA keys.
+/// Raw import and export use the 1216-byte X-Wing encapsulation key.
+/// The specification's `.public` encoding is for ML-DSA keys.
 #[cfg(feature = "pke")]
 pub type PkePublicKey = paseto_core::PkePublicKey<core::V6>;
 /// Private key used for [`unsealing`](SealedKey::unseal) a sealed [`LocalKey`].
 ///
-/// Persist this KEM key as raw bytes. The specification's `.secret` encoding is for ML-DSA seeds.
+/// Raw import and export use the 32-byte X-Wing seed.
+/// The specification's `.secret` encoding is for ML-DSA seeds.
 #[cfg(feature = "pke")]
 pub type PkeSecretKey = paseto_core::PkeSecretKey<core::V6>;
 

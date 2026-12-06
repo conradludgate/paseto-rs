@@ -145,13 +145,15 @@ pub type SecretKey = paseto_core::SecretKey<core::V5>;
 
 /// Public key used for [`sealing`](LocalKey::seal) a [`LocalKey`] for a recipient.
 ///
-/// Persist this KEM key as raw bytes. The specification's `.public` encoding is for ML-DSA keys.
+/// Raw import and export use the 1568-byte ML-KEM-1024 encapsulation key.
+/// The specification's `.public` encoding is for ML-DSA keys.
 #[cfg(feature = "pke")]
 pub type PkePublicKey = paseto_core::PkePublicKey<core::V5>;
 /// Private key used for [`unsealing`](SealedKey::unseal) a sealed [`LocalKey`].
 ///
 /// AWS-LC exports the expanded 3168-byte ML-KEM-1024 decapsulation key.
-/// Store its raw bytes separately from ML-DSA signing seeds.
+/// PHP and RustCrypto use the original 64-byte ML-KEM seed. AWS-LC cannot recover
+/// that seed from an expanded key.
 #[cfg(feature = "pke")]
 pub type PkeSecretKey = paseto_core::PkeSecretKey<core::V5>;
 
