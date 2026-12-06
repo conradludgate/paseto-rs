@@ -3,12 +3,12 @@ use alloc::vec::Vec;
 use core::fmt;
 use core::marker::PhantomData;
 
-use crate::key::{HasKey, Key, KeyInner, SealingKey};
+use crate::key::{Key, KeyBackend, KeyInner, SealingKey};
 use crate::version::{Local, Version};
 use crate::{LocalKey, PasetoError};
 
 /// This PASETO implementation allows encrypting keys using a [`LocalKey`](crate::LocalKey)
-pub trait PieWrapVersion: Version + HasKey<Local> {
+pub trait PieWrapVersion: Version + KeyBackend<Local> {
     /// Wrap the key
     fn pie_wrap_key(
         header: &'static str,
@@ -33,12 +33,12 @@ pub struct PieWrappedKey<V: PieWrapVersion, K: SealingKey> {
     _version: PhantomData<(V, K)>,
 }
 
-impl<V: PieWrapVersion + HasKey<K>, K: SealingKey> Key<V, K> {
+impl<V: PieWrapVersion + KeyBackend<K>, K: SealingKey> Key<V, K> {
     pub fn wrap_pie(self, with: &LocalKey<V>) -> Result<PieWrappedKey<V, K>, PasetoError> {
         V::pie_wrap_key(
             K::PIE_WRAP_HEADER,
             &with.0,
-            <V as HasKey<K>>::encode(&self.0).into_vec(),
+            <V as KeyBackend<K>>::encode(&self.0).into_vec(),
         )
         .map(|key_data| PieWrappedKey {
             key_data: key_data.into_boxed_slice(),
@@ -47,10 +47,10 @@ impl<V: PieWrapVersion + HasKey<K>, K: SealingKey> Key<V, K> {
     }
 }
 
-impl<V: PieWrapVersion + HasKey<K>, K: SealingKey> PieWrappedKey<V, K> {
+impl<V: PieWrapVersion + KeyBackend<K>, K: SealingKey> PieWrappedKey<V, K> {
     pub fn unwrap(mut self, with: &LocalKey<V>) -> Result<Key<V, K>, PasetoError> {
         V::pie_unwrap_key(K::PIE_WRAP_HEADER, &with.0, &mut self.key_data)
-            .and_then(<V as HasKey<K>>::decode)
+            .and_then(<V as KeyBackend<K>>::decode)
             .map(Key)
     }
 }

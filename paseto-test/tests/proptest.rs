@@ -1,4 +1,4 @@
-use paseto_core::key::{HasKey, Key, KeyType};
+use paseto_core::key::{Key, KeyBackend, KeyType, PaserkKeyFormat};
 use paseto_core::paserk::{
     IdVersion, KeyText, PasswordWrappedKey, PieWrapVersion, PieWrappedKey, PkeSealingVersion,
     PkeUnsealingVersion, SealedKey,
@@ -18,8 +18,8 @@ use proptest::prelude::*;
 ///   for versions where the byte layout is identical.
 fn reencode_key<VA, KA, VB, KB>(key: &Key<VA, KA>) -> Key<VB, KB>
 where
-    VA: HasKey<KA>,
-    VB: HasKey<KB> + Version,
+    VA: KeyBackend<KA>,
+    VB: KeyBackend<KB> + Version,
     KA: KeyType,
     KB: KeyType,
 {
@@ -669,7 +669,8 @@ cross_impl_test!(
 
 fn keytext_roundtrip<V, K>(key: Key<V, K>) -> Result<(), TestCaseError>
 where
-    V: HasKey<K>,
+    V: KeyBackend<K>,
+    V: PaserkKeyFormat<K>,
     K: KeyType,
 {
     let text = key.expose_key();
@@ -739,7 +740,8 @@ keytext_secret_test!(keytext_secret_v6, paseto_v6::core::V6, cases = 32);
 
 fn keyid_deterministic<V, K>(key: Key<V, K>) -> Result<(), TestCaseError>
 where
-    V: IdVersion + HasKey<K>,
+    V: IdVersion + KeyBackend<K>,
+    V: PaserkKeyFormat<K>,
     K: KeyType,
 {
     let id1 = key.id();
@@ -776,7 +778,7 @@ keyid_local_test!(keyid_v6, paseto_v6::core::V6);
 fn pke_roundtrip<V>() -> Result<(), TestCaseError>
 where
     V: PkeSealingVersion + PkeUnsealingVersion + SealingVersion<Local>,
-    <V as HasKey<Local>>::Key: Clone,
+    <V as KeyBackend<Local>>::Key: Clone,
 {
     let pdk = LocalKey::<V>::random().unwrap();
 
@@ -820,7 +822,7 @@ pke_test!(pke_v6, paseto_v6::core::V6, cases = 8);
 fn pie_local_roundtrip<V>() -> Result<(), TestCaseError>
 where
     V: PieWrapVersion + SealingVersion<Local>,
-    <V as HasKey<Local>>::Key: Clone,
+    <V as KeyBackend<Local>>::Key: Clone,
 {
     let target = LocalKey::<V>::random().unwrap();
     let wrapping = LocalKey::<V>::random().unwrap();
@@ -835,8 +837,8 @@ where
 
 fn pie_secret_roundtrip<V>() -> Result<(), TestCaseError>
 where
-    V: PieWrapVersion + SealingVersion<Local> + SealingVersion<Public> + HasKey<Secret>,
-    <V as HasKey<Secret>>::Key: Clone,
+    V: PieWrapVersion + SealingVersion<Local> + SealingVersion<Public> + KeyBackend<Secret>,
+    <V as KeyBackend<Secret>>::Key: Clone,
 {
     let secret = SecretKey::<V>::random().unwrap();
     let wrapping = LocalKey::<V>::random().unwrap();
@@ -998,7 +1000,7 @@ fn pbkw_local_roundtrip<V>(pw: Vec<u8>, alt_pw: Vec<u8>) -> Result<(), TestCaseE
 where
     V: MinPwParams + SealingVersion<Local>,
     V::Params: zerocopy::FromBytes,
-    <V as HasKey<Local>>::Key: Clone,
+    <V as KeyBackend<Local>>::Key: Clone,
 {
     prop_assume!(pw != alt_pw);
     let key = LocalKey::<V>::random().unwrap();
@@ -1017,9 +1019,9 @@ where
 
 fn pbkw_secret_roundtrip<V>(pw: Vec<u8>, alt_pw: Vec<u8>) -> Result<(), TestCaseError>
 where
-    V: MinPwParams + SealingVersion<Public> + HasKey<Secret>,
+    V: MinPwParams + SealingVersion<Public> + KeyBackend<Secret>,
     V::Params: zerocopy::FromBytes,
-    <V as HasKey<Secret>>::Key: Clone,
+    <V as KeyBackend<Secret>>::Key: Clone,
 {
     prop_assume!(pw != alt_pw);
     let secret = SecretKey::<V>::random().unwrap();

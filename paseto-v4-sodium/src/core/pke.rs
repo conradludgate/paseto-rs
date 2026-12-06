@@ -2,29 +2,29 @@ use libsodium_rs::crypto_stream::{self, xchacha20};
 use libsodium_rs::utils::compare;
 use libsodium_rs::{crypto_generichash, crypto_sign};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion};
 use paseto_core::version::{PkePublic, PkeSecret, Public, Secret};
 
 use super::{LocalKey, PublicKey, SecretKey, V4};
 
-impl HasKey<PkePublic> for V4 {
+impl KeyBackend<PkePublic> for V4 {
     type Key = PublicKey;
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
-        <V4 as HasKey<Public>>::decode(bytes)
+        <V4 as KeyBackend<Public>>::decode(bytes)
     }
     fn encode(key: &PublicKey) -> Box<[u8]> {
-        <V4 as HasKey<Public>>::encode(key)
+        <V4 as KeyBackend<Public>>::encode(key)
     }
 }
 
-impl HasKey<PkeSecret> for V4 {
+impl KeyBackend<PkeSecret> for V4 {
     type Key = SecretKey;
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {
-        <V4 as HasKey<Secret>>::decode(bytes)
+        <V4 as KeyBackend<Secret>>::decode(bytes)
     }
     fn encode(key: &SecretKey) -> Box<[u8]> {
-        <V4 as HasKey<Secret>>::encode(key)
+        <V4 as KeyBackend<Secret>>::encode(key)
     }
 }
 

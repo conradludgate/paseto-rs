@@ -2,7 +2,7 @@ use libsodium_rs::crypto_stream::{self, xchacha20};
 use libsodium_rs::utils::compare;
 use libsodium_rs::{crypto_generichash, random};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::pre_auth_encode;
 use paseto_core::version::Local;
 
@@ -18,7 +18,7 @@ impl LocalKey {
     }
 }
 
-impl HasKey<Local> for V4 {
+impl KeyBackend<Local> for V4 {
     type Key = LocalKey;
 
     fn decode(bytes: &[u8]) -> Result<LocalKey, PasetoError> {

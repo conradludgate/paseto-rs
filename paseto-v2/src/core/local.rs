@@ -3,7 +3,7 @@ use alloc::vec::Vec;
 
 use chacha20poly1305::XChaCha20Poly1305;
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::pre_auth_encode;
 use paseto_core::version::Local;
 
@@ -19,7 +19,7 @@ impl LocalKey {
     }
 }
 
-impl HasKey<Local> for V2 {
+impl KeyBackend<Local> for V2 {
     type Key = LocalKey;
 
     fn decode(bytes: &[u8]) -> Result<LocalKey, PasetoError> {

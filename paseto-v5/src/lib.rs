@@ -145,7 +145,7 @@ pub type PkeSecretKey = paseto_core::PkeSecretKey<core::V5>;
 /// A short ID for a key.
 #[cfg(feature = "id")]
 pub type KeyId<K> = paseto_core::paserk::KeyId<core::V5, K>;
-/// A plaintext encoding of a key.
+/// Exported key bytes. Local and signing keys also support PASERK text.
 pub type KeyText<K> = paseto_core::paserk::KeyText<core::V5, K>;
 /// An asymmetrically encrypted [`LocalKey`].
 #[cfg(feature = "pke")]

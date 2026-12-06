@@ -7,7 +7,7 @@ use cipher::StreamCipher;
 use digest::Mac;
 use hybrid_array::sizes::U32;
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion};
 use paseto_core::version::{PkePublic, PkeSecret};
 use x_wing::{Decapsulate, Decapsulator, Encapsulate, Generate, KeyExport};
@@ -19,7 +19,7 @@ const X_WING_CT_SIZE: usize = x_wing::CIPHERTEXT_SIZE;
 const X_WING_SEED_SIZE: usize = x_wing::DECAPSULATION_KEY_SIZE;
 const TAG_SIZE: usize = 32;
 
-impl HasKey<PkePublic> for V6 {
+impl KeyBackend<PkePublic> for V6 {
     type Key = PkePublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PkePublicKey, PasetoError> {
@@ -36,7 +36,7 @@ impl HasKey<PkePublic> for V6 {
     }
 }
 
-impl HasKey<PkeSecret> for V6 {
+impl KeyBackend<PkeSecret> for V6 {
     type Key = PkeSecretKey;
 
     fn decode(bytes: &[u8]) -> Result<PkeSecretKey, PasetoError> {

@@ -4,7 +4,7 @@ use alloc::vec::Vec;
 
 use ed25519_dalek::Signature;
 use paseto_core::PasetoError;
-use paseto_core::key::{HasKey, KeyType};
+use paseto_core::key::{KeyBackend, KeyType};
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::Public;
 #[cfg(feature = "signing")]
@@ -15,7 +15,7 @@ use super::SecretKey;
 use super::{PublicKey, V2};
 
 #[cfg(feature = "verifying")]
-impl HasKey<Public> for V2 {
+impl KeyBackend<Public> for V2 {
     type Key = PublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
@@ -30,7 +30,7 @@ impl HasKey<Public> for V2 {
 }
 
 #[cfg(feature = "signing")]
-impl HasKey<Secret> for V2 {
+impl KeyBackend<Secret> for V2 {
     type Key = SecretKey;
 
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {
@@ -40,7 +40,7 @@ impl HasKey<Secret> for V2 {
 
         let esk = ed25519_dalek::hazmat::ExpandedSecretKey::from(secret_key);
 
-        let verifying_key = <V2 as HasKey<Public>>::decode(verifying_key)?;
+        let verifying_key = <V2 as KeyBackend<Public>>::decode(verifying_key)?;
         let pubkey = ed25519_dalek::VerifyingKey::from(&esk);
 
         if pubkey != verifying_key.0 {

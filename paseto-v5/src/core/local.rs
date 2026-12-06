@@ -7,7 +7,7 @@ use hmac::Mac;
 use hybrid_array::sizes::{U32, U48};
 use hybrid_array::{Array, ArraySize};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::Local;
 
@@ -23,7 +23,7 @@ impl LocalKey {
     }
 }
 
-impl HasKey<Local> for V5 {
+impl KeyBackend<Local> for V5 {
     type Key = LocalKey;
 
     fn decode(bytes: &[u8]) -> Result<LocalKey, PasetoError> {

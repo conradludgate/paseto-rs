@@ -2,7 +2,7 @@ use std::error::Error;
 use std::marker::PhantomData;
 
 use paseto_core::encodings::{Payload, WriteBytes};
-use paseto_core::key::{HasKey, Key, KeyType};
+use paseto_core::key::{Key, KeyBackend, KeyType};
 use paseto_core::paserk::KeyText;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
@@ -107,7 +107,7 @@ pub fn deserialize_hex<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<u8>, D::Er
     hex::decode(s).map_err(serde::de::Error::custom)
 }
 
-pub fn deserialize_key<'de, D: Deserializer<'de>, V: HasKey<K>, K: KeyType>(
+pub fn deserialize_key<'de, D: Deserializer<'de>, V: KeyBackend<K>, K: KeyType>(
     d: D,
 ) -> Result<Key<V, K>, D::Error> {
     let s = String::deserialize(d)?;
@@ -137,7 +137,7 @@ pub fn deserialize_key<'de, D: Deserializer<'de>, V: HasKey<K>, K: KeyType>(
 
 /// The plaintext and ID vectors exercise wire encodings. Some upstream Ed25519
 /// public-key examples use 32-byte strings that do not decompress to points.
-pub fn deserialize_key_text<'de, D: Deserializer<'de>, V: HasKey<K>, K: KeyType>(
+pub fn deserialize_key_text<'de, D: Deserializer<'de>, V: KeyBackend<K>, K: KeyType>(
     d: D,
 ) -> Result<KeyText<V, K>, D::Error> {
     if matches!(V::HEADER, "v2" | "v4") && K::HEADER == ".public." {
@@ -149,6 +149,6 @@ pub fn deserialize_key_text<'de, D: Deserializer<'de>, V: HasKey<K>, K: KeyType>
     deserialize_key(d).map(|key| key.expose_key())
 }
 
-pub fn eq_keys<V: HasKey<K>, K: KeyType>(k1: &Key<V, K>, k2: &Key<V, K>) -> bool {
+pub fn eq_keys<V: KeyBackend<K>, K: KeyType>(k1: &Key<V, K>, k2: &Key<V, K>) -> bool {
     k1.expose_key() == k2.expose_key()
 }

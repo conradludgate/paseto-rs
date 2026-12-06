@@ -4,7 +4,7 @@ use alloc::vec::Vec;
 
 use p384::ecdsa::Signature;
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::Public;
 
@@ -12,7 +12,7 @@ use paseto_core::version::Public;
 use super::SecretKey;
 use super::{PublicKey, V3};
 
-impl HasKey<Public> for V3 {
+impl KeyBackend<Public> for V3 {
     type Key = PublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
@@ -30,7 +30,7 @@ impl HasKey<Public> for V3 {
 }
 
 #[cfg(feature = "signing")]
-impl HasKey<paseto_core::version::Secret> for V3 {
+impl KeyBackend<paseto_core::version::Secret> for V3 {
     type Key = SecretKey;
 
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {

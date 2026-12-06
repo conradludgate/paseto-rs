@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use aws_lc_rs::{cipher, constant_time, digest, hmac, kem};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion};
 use paseto_core::version::{PkePublic, PkeSecret};
 
@@ -23,7 +23,7 @@ pub struct RecipientSecret {
     public: Arc<RecipientPublic>,
 }
 
-impl HasKey<PkePublic> for V5 {
+impl KeyBackend<PkePublic> for V5 {
     type Key = Arc<RecipientPublic>;
 
     fn decode(bytes: &[u8]) -> Result<Self::Key, PasetoError> {
@@ -38,7 +38,7 @@ impl HasKey<PkePublic> for V5 {
     }
 }
 
-impl HasKey<PkeSecret> for V5 {
+impl KeyBackend<PkeSecret> for V5 {
     type Key = Arc<RecipientSecret>;
 
     fn decode(bytes: &[u8]) -> Result<Self::Key, PasetoError> {
@@ -64,7 +64,7 @@ fn recipient_secret(key: kem::DecapsulationKey) -> Result<Arc<RecipientSecret>, 
     let hash = digest::digest(&digest::SHA3_256, ek);
     constant_time::verify_slices_are_equal(hash.as_ref(), &raw[3104..3136])
         .map_err(|_| PasetoError::InvalidKey)?;
-    let public = <V5 as HasKey<PkePublic>>::decode(ek)?;
+    let public = <V5 as KeyBackend<PkePublic>>::decode(ek)?;
     Ok(Arc::new(RecipientSecret { key, bytes, public }))
 }
 

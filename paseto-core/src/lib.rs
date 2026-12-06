@@ -38,7 +38,10 @@ pub type LocalKey<V> = key::Key<V, version::Local>;
 pub type PublicKey<V> = key::Key<V, version::Public>;
 /// Private key used for token [`signing`](crate::UnsignedToken::sign)
 pub type SecretKey<V> = key::Key<V, version::Secret>;
-/// Public key used for [`sealing`](crate::LocalKey::seal) a [`LocalKey`] for a recipient
+/// Public key used for [`sealing`](crate::LocalKey::seal) a [`LocalKey`] for a recipient.
+///
+/// Exchange its public bytes with `key.expose_key().as_raw_bytes()` and import them
+/// with [`KeyText::from_raw_bytes`](paserk::KeyText::from_raw_bytes) followed by `try_into()`.
 pub type PkePublicKey<V> = key::Key<V, version::PkePublic>;
 /// Private key used for [`unsealing`](crate::paserk::SealedKey::unseal) a sealed [`LocalKey`]
 pub type PkeSecretKey<V> = key::Key<V, version::PkeSecret>;

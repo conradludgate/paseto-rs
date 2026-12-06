@@ -9,7 +9,7 @@ use digest::Mac;
 use hybrid_array::Array;
 use hybrid_array::sizes::{U32, U56};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::pre_auth_encode;
 use paseto_core::version::Local;
 
@@ -25,7 +25,7 @@ impl LocalKey {
     }
 }
 
-impl HasKey<Local> for V6 {
+impl KeyBackend<Local> for V6 {
     type Key = LocalKey;
 
     fn decode(bytes: &[u8]) -> Result<LocalKey, PasetoError> {

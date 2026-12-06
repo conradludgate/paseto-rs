@@ -78,6 +78,9 @@ PASERK encodes keys as strings starting with `k6.`. A `k6.local.` or
 With default features these operations are available together. For a smaller build,
 select `id`, `pie-wrap`, `pbkw`, or `pke` individually.
 
+The X-Wing recipient public key is exchanged as bytes. Export it with
+`recipient.public_key().expose_key()` and pass its `as_raw_bytes()` to the sender.
+
 For example, send a sealed key as text and recover it with the recipient's private key.
 
 ```rust

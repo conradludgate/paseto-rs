@@ -1,12 +1,12 @@
 use libsodium_rs::{crypto_sign, random};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::pre_auth_encode;
 use paseto_core::version::{Public, Secret};
 
 use super::{PublicKey, SecretKey, V4};
 
-impl HasKey<Public> for V4 {
+impl KeyBackend<Public> for V4 {
     type Key = PublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
@@ -19,7 +19,7 @@ impl HasKey<Public> for V4 {
     }
 }
 
-impl HasKey<Secret> for V4 {
+impl KeyBackend<Secret> for V4 {
     type Key = SecretKey;
 
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {

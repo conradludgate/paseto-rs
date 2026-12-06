@@ -24,6 +24,9 @@ impl paseto_core::version::Version for V4 {
     const PASERK_HEADER: &'static str = "k4";
 }
 
+impl paseto_core::key::PaserkKeyFormat<paseto_core::version::PkePublic> for V4 {}
+impl paseto_core::key::PaserkKeyFormat<paseto_core::version::PkeSecret> for V4 {}
+
 impl paseto_core::paserk::IdVersion for V4 {
     fn hash_key(key_header: &'static str, key_data: &[u8]) -> [u8; 33] {
         let mut ctx = crypto_generichash::State::new(None, 33).expect("hash size should be valid");

@@ -3,7 +3,7 @@
 use alloc::vec::Vec;
 
 use crate::PasetoError;
-use crate::key::{HasKey, KeyInner, KeyType, SealingKey};
+use crate::key::{KeyBackend, KeyInner, KeyType, SealingKey};
 use crate::sealed::Sealed;
 
 /// An implementation of the PASETO cryptographic schemes.
@@ -17,7 +17,7 @@ pub trait Version: Send + Sync + Sized + 'static {
 type SealingKeyInner<V, P> = KeyInner<V, <P as Purpose>::SealingKey>;
 
 /// This PASETO implementation can decrypt/verify tokens.
-pub trait UnsealingVersion<P: Purpose>: HasKey<P> {
+pub trait UnsealingVersion<P: Purpose>: KeyBackend<P> {
     /// Per-message random input.
     type Nonce: AsRef<[u8]>;
 
@@ -38,7 +38,7 @@ pub trait UnsealingVersion<P: Purpose>: HasKey<P> {
 }
 
 /// This PASETO implementation can sign/encrypt tokens.
-pub trait SealingVersion<P: Purpose>: UnsealingVersion<P> + HasKey<P::SealingKey> {
+pub trait SealingVersion<P: Purpose>: UnsealingVersion<P> + KeyBackend<P::SealingKey> {
     /// Generate the key that can unseal the tokens this key will seal.
     fn unsealing_key(key: &SealingKeyInner<Self, P>) -> KeyInner<Self, P>;
 

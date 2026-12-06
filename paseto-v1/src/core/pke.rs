@@ -6,7 +6,7 @@ use digest::KeyInit;
 use hmac::Mac;
 use hybrid_array::sizes::U32;
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion};
 use paseto_core::version::{PkePublic, PkeSecret};
 use rsa::BoxedUint;
@@ -23,7 +23,7 @@ pub struct PkeSecretKey(rsa::RsaPrivateKey);
 #[derive(Clone)]
 pub struct PkePublicKey(rsa::RsaPublicKey);
 
-impl HasKey<PkePublic> for V1 {
+impl KeyBackend<PkePublic> for V1 {
     type Key = PkePublicKey;
     fn decode(bytes: &[u8]) -> Result<PkePublicKey, PasetoError> {
         use rsa::pkcs8::spki::DecodePublicKey;
@@ -52,7 +52,7 @@ impl HasKey<PkePublic> for V1 {
     }
 }
 
-impl HasKey<PkeSecret> for V1 {
+impl KeyBackend<PkeSecret> for V1 {
     type Key = PkeSecretKey;
     fn decode(bytes: &[u8]) -> Result<PkeSecretKey, PasetoError> {
         use rsa::pkcs1::DecodeRsaPrivateKey;

@@ -3,7 +3,7 @@ use core::fmt;
 use core::marker::PhantomData;
 
 use crate::PasetoError;
-use crate::key::KeyType;
+use crate::key::{KeyType, PaserkKeyFormat};
 use crate::paserk::KeyText;
 use crate::version::Version;
 
@@ -60,7 +60,7 @@ impl<V: IdVersion, K: KeyType> core::hash::Hash for KeyId<V, K> {
     }
 }
 
-impl<V: IdVersion, K: KeyType> From<&KeyText<V, K>> for KeyId<V, K> {
+impl<V: IdVersion + PaserkKeyFormat<K>, K: KeyType> From<&KeyText<V, K>> for KeyId<V, K> {
     fn from(value: &KeyText<V, K>) -> Self {
         Self {
             id: V::hash_key(K::ID_HEADER, value.to_string().as_bytes()),
@@ -69,7 +69,7 @@ impl<V: IdVersion, K: KeyType> From<&KeyText<V, K>> for KeyId<V, K> {
     }
 }
 
-impl<V: IdVersion, K: KeyType> fmt::Display for KeyId<V, K> {
+impl<V: IdVersion + PaserkKeyFormat<K>, K: KeyType> fmt::Display for KeyId<V, K> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(V::PASERK_HEADER)?;
         f.write_str(K::ID_HEADER)?;
@@ -77,7 +77,7 @@ impl<V: IdVersion, K: KeyType> fmt::Display for KeyId<V, K> {
     }
 }
 
-impl<V: IdVersion, K: KeyType> core::str::FromStr for KeyId<V, K> {
+impl<V: IdVersion + PaserkKeyFormat<K>, K: KeyType> core::str::FromStr for KeyId<V, K> {
     type Err = PasetoError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -104,6 +104,7 @@ serde_str!(
     impl<V, K> KeyId<V, K>
     where
         V: IdVersion,
+        V: PaserkKeyFormat<K>,
         K: KeyType,
     {
         fn expecting() {

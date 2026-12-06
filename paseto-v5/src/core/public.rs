@@ -8,7 +8,7 @@ use ml_dsa::signature::MultipartSigner;
 use ml_dsa::signature::MultipartVerifier;
 use ml_dsa::{EncodedSignature, EncodedVerifyingKey, MlDsa87, Signature};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::Public;
 
@@ -21,7 +21,7 @@ const ML_DSA_87_SIG_SIZE: usize = 4627;
 #[cfg(feature = "signing")]
 const ML_DSA_87_SEED_SIZE: usize = 32;
 
-impl HasKey<Public> for V5 {
+impl KeyBackend<Public> for V5 {
     type Key = PublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
@@ -39,7 +39,7 @@ impl HasKey<Public> for V5 {
 }
 
 #[cfg(feature = "signing")]
-impl HasKey<paseto_core::version::Secret> for V5 {
+impl KeyBackend<paseto_core::version::Secret> for V5 {
     type Key = SecretKey;
 
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {

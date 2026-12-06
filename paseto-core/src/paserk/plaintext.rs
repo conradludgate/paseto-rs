@@ -3,10 +3,11 @@ use core::fmt;
 use core::marker::PhantomData;
 
 use crate::PasetoError;
-use crate::key::{HasKey, Key, KeyType};
+use crate::key::{Key, KeyBackend, KeyType, PaserkKeyFormat};
 use crate::version::Version;
 
-/// A plaintext encoding of a key.
+/// Raw key bytes, with PASERK text encoding for version and role pairs that
+/// implement [`PaserkKeyFormat`].
 ///
 /// Be advised that this encoding has no extra security, so it is not safe to transport as is.
 #[cfg_attr(feature = "zeroize", derive(zeroize::Zeroize, zeroize::ZeroizeOnDrop))]
@@ -15,7 +16,7 @@ pub struct KeyText<V: Version, K: KeyType> {
     _key: PhantomData<(V, K)>,
 }
 
-impl<V: HasKey<K>, K: KeyType> Key<V, K> {
+impl<V: KeyBackend<K>, K: KeyType> Key<V, K> {
     /// Expose the key data such that it can be serialized.
     ///
     /// Be advised that serializing key data can be dangerous. Make sure
@@ -69,14 +70,14 @@ impl<V: Version, K: KeyType> core::hash::Hash for KeyText<V, K> {
     }
 }
 
-impl<V: HasKey<K>, K: KeyType> TryFrom<KeyText<V, K>> for Key<V, K> {
+impl<V: KeyBackend<K>, K: KeyType> TryFrom<KeyText<V, K>> for Key<V, K> {
     type Error = PasetoError;
     fn try_from(value: KeyText<V, K>) -> Result<Key<V, K>, PasetoError> {
         V::decode(&value.data).map(Key)
     }
 }
 
-impl<V: Version, K: KeyType> fmt::Display for KeyText<V, K> {
+impl<V: PaserkKeyFormat<K>, K: KeyType> fmt::Display for KeyText<V, K> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(V::PASERK_HEADER)?;
         f.write_str(K::HEADER)?;
@@ -84,7 +85,7 @@ impl<V: Version, K: KeyType> fmt::Display for KeyText<V, K> {
     }
 }
 
-impl<V: Version, K: KeyType> core::str::FromStr for KeyText<V, K> {
+impl<V: PaserkKeyFormat<K>, K: KeyType> core::str::FromStr for KeyText<V, K> {
     type Err = PasetoError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -105,7 +106,7 @@ impl<V: Version, K: KeyType> core::str::FromStr for KeyText<V, K> {
 serde_str!(
     impl<V, K> KeyText<V, K>
     where
-        V: Version,
+        V: PaserkKeyFormat<K>,
         K: KeyType,
     {
         fn expecting() {
