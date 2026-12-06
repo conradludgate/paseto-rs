@@ -33,6 +33,9 @@ impl version::Version for V2 {
     const PASERK_HEADER: &'static str = "k2";
 }
 
+impl paseto_core::key::PaserkKeyFormat<paseto_core::version::PkePublic> for V2 {}
+impl paseto_core::key::PaserkKeyFormat<paseto_core::version::PkeSecret> for V2 {}
+
 #[cfg(feature = "id")]
 impl paseto_core::paserk::IdVersion for V2 {
     fn hash_key(key_header: &'static str, key_data: &[u8]) -> [u8; 33] {

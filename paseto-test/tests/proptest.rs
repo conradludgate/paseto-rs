@@ -1,4 +1,4 @@
-use paseto_core::key::{HasKey, Key, KeyType};
+use paseto_core::key::{HasKey, Key, KeyType, PaserkKeyFormat};
 use paseto_core::paserk::{
     IdVersion, KeyText, PasswordWrappedKey, PieWrapVersion, PieWrappedKey, PkeSealingVersion,
     PkeUnsealingVersion, SealedKey,
@@ -670,6 +670,7 @@ cross_impl_test!(
 fn keytext_roundtrip<V, K>(key: Key<V, K>) -> Result<(), TestCaseError>
 where
     V: HasKey<K>,
+    V: PaserkKeyFormat<K>,
     K: KeyType,
 {
     let text = key.expose_key();
@@ -740,6 +741,7 @@ keytext_secret_test!(keytext_secret_v6, paseto_v6::core::V6, cases = 32);
 fn keyid_deterministic<V, K>(key: Key<V, K>) -> Result<(), TestCaseError>
 where
     V: IdVersion + HasKey<K>,
+    V: PaserkKeyFormat<K>,
     K: KeyType,
 {
     let id1 = key.id();

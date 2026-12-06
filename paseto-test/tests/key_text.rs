@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use libtest_mimic::{Arguments, Failed, Trial};
-use paseto_core::key::{HasKey, Key, KeyType};
+use paseto_core::key::{HasKey, Key, KeyType, PaserkKeyFormat};
 use paseto_core::paserk::KeyText;
 use paseto_core::version::{Local, Public, Secret, Version};
 use paseto_test::{Bool, TestFile, read_test};
@@ -68,7 +68,7 @@ enum KeyTest<V: Version + HasKey<K>, K: KeyType> {
     },
 }
 
-impl<V: HasKey<K>, K: KeyType> KeyTest<V, K>
+impl<V: HasKey<K> + PaserkKeyFormat<K>, K: KeyType> KeyTest<V, K>
 where
     V::Key: Send + 'static,
 {

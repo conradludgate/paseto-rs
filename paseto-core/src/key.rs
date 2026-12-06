@@ -53,14 +53,14 @@ impl<V: HasKey<Public>> fmt::Display for PublicKey<V> {
     }
 }
 
-impl<V: HasKey<K>, K: KeyType> core::str::FromStr for Key<V, K> {
+impl<V: HasKey<K> + PaserkKeyFormat<K>, K: KeyType> core::str::FromStr for Key<V, K> {
     type Err = PasetoError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         KeyText::<V, K>::from_str(s).and_then(|k| k.try_into())
     }
 }
 
-impl<V: IdVersion + HasKey<K>, K: KeyType> Key<V, K> {
+impl<V: IdVersion + HasKey<K> + PaserkKeyFormat<K>, K: KeyType> Key<V, K> {
     /// Generate the ID of this key
     pub fn id(&self) -> KeyId<V, K> {
         KeyId::from(&self.expose_key())
@@ -79,7 +79,18 @@ pub trait HasKey<K>: Version {
     fn decode(bytes: &[u8]) -> Result<Self::Key, PasetoError>;
 }
 
-/// A marker for [`Secret`], [`Public`], and [`Local`]
+/// This version has a plaintext PASERK and key ID for key role `K`.
+///
+/// Local and signing keys have these encodings in every version. Implement
+/// this trait for recipient keys only when sealing uses the version's signing
+/// key representation, as in v2, v3 and v4.
+pub trait PaserkKeyFormat<K: KeyType>: Version {}
+
+impl<V: Version> PaserkKeyFormat<Local> for V {}
+impl<V: Version> PaserkKeyFormat<Public> for V {}
+impl<V: Version> PaserkKeyFormat<Secret> for V {}
+
+/// A key role. Its text headers apply to versions implementing [`PaserkKeyFormat`] for the role.
 pub trait KeyType: Send + Sync + Sealed + Sized + 'static {
     /// ".local." or ".public." or ".secret."
     const HEADER: &'static str;

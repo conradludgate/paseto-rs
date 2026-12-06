@@ -63,7 +63,7 @@
 //!
 //! ```
 //! # #[cfg(feature = "paserk")] {
-//! use paseto_v6::{LocalKey, PasswordWrappedLocalKey, PieWrappedLocalKey, PkeSecretKey, SealedKey};
+//! use paseto_v6::{KeyText, LocalKey, PasswordWrappedLocalKey, PieWrappedLocalKey, PkePublicKey, PkeSecretKey, SealedKey};
 //!
 //! let key = LocalKey::random()?;
 //! let id = key.id();
@@ -80,7 +80,9 @@
 //! let key = text.parse::<PasswordWrappedLocalKey>()?.unwrap(password)?;
 //!
 //! let recipient = PkeSecretKey::random()?;
-//! let text = key.seal(&recipient.public_key())?.to_string();
+//! let exported = recipient.public_key().expose_key();
+//! let public: PkePublicKey = KeyText::from_raw_bytes(exported.as_raw_bytes()).try_into()?;
+//! let text = key.seal(&public)?.to_string();
 //! let key = text.parse::<SealedKey>()?.unseal(&recipient)?;
 //! assert_eq!(key.id().as_bytes(), id.as_bytes());
 //! # }
@@ -146,7 +148,7 @@ pub type PkeSecretKey = paseto_core::PkeSecretKey<core::V6>;
 /// A short ID for a key.
 #[cfg(feature = "id")]
 pub type KeyId<K> = paseto_core::paserk::KeyId<core::V6, K>;
-/// A plaintext encoding of a key.
+/// Exported key bytes. Local and signing keys also support PASERK text.
 pub type KeyText<K> = paseto_core::paserk::KeyText<core::V6, K>;
 /// An asymmetrically encrypted [`LocalKey`].
 #[cfg(feature = "pke")]
