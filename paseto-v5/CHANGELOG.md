@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.1.0-rc.3](https://github.com/conradludgate/paseto-rs/compare/paseto-v5-v0.1.0-rc.2...paseto-v5-v0.1.0-rc.3) - 2026-12-06
+
+### Fixed
+
+- carry across the full local token AES counter
+- use the full PASERK v5 PIE authentication key
+
+### Other
+
+- clarify token validation and PIE wrapping keys
+- update PASERK terminology and release coverage
+- reference the merged PASERK specification
+
 ### Fixed
 
 - Use the full HMAC-SHA384 authentication key for PASERK v5 PIE wrapping.

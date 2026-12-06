@@ -1646,7 +1646,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-core"
-version = "0.1.0-rc.10"
+version = "0.1.0-rc.11"
 dependencies = [
  "serde_core",
  "zeroize",
@@ -1654,7 +1654,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-json"
-version = "0.1.0-rc.12"
+version = "0.1.0-rc.13"
 dependencies = [
  "jiff",
  "paseto-core",
@@ -1689,7 +1689,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v1"
-version = "0.1.0-rc.12"
+version = "0.1.0-rc.13"
 dependencies = [
  "aes",
  "cipher 0.5.1",
@@ -1710,7 +1710,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v2"
-version = "0.1.0-rc.12"
+version = "0.1.0-rc.13"
 dependencies = [
  "argon2",
  "blake2 0.11.0-rc.6",
@@ -1732,7 +1732,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v3"
-version = "0.1.0-rc.12"
+version = "0.1.0-rc.13"
 dependencies = [
  "aes",
  "cipher 0.5.1",
@@ -1753,7 +1753,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v3-aws-lc"
-version = "0.1.0-rc.12"
+version = "0.1.0-rc.13"
 dependencies = [
  "aws-lc-rs",
  "paseto-core",
@@ -1764,7 +1764,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v4"
-version = "0.1.0-rc.12"
+version = "0.1.0-rc.13"
 dependencies = [
  "argon2",
  "blake2 0.11.0-rc.6",
@@ -1785,7 +1785,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v4-sodium"
-version = "0.1.0-rc.12"
+version = "0.1.0-rc.13"
 dependencies = [
  "hex",
  "libsodium-rs",
@@ -1797,7 +1797,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v5"
-version = "0.1.0-rc.2"
+version = "0.1.0-rc.3"
 dependencies = [
  "aes",
  "cipher 0.5.1",
@@ -1819,7 +1819,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v5-aws-lc"
-version = "0.1.0-rc.2"
+version = "0.1.0-rc.3"
 dependencies = [
  "aws-lc-rs",
  "paseto-core",
@@ -1831,7 +1831,7 @@ dependencies = [
 
 [[package]]
 name = "paseto-v6"
-version = "0.1.0-rc.2"
+version = "0.1.0-rc.3"
 dependencies = [
  "argon2",
  "blake2 0.11.0-rc.6",

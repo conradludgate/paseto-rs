@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-rc.11](https://github.com/conradludgate/paseto-rs/compare/paseto-core-v0.1.0-rc.10...paseto-core-v0.1.0-rc.11) - 2026-12-06
+
+### Other
+
+- clarify token validation and PIE wrapping keys
+- update PASERK terminology and release coverage
+
 ## [0.1.0-rc.10](https://github.com/conradludgate/paseto-rs/compare/paseto-core-v0.1.0-rc.9...paseto-core-v0.1.0-rc.10) - 2026-07-25
 
 ### Other

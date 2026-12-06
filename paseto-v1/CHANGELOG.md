@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-rc.13](https://github.com/conradludgate/paseto-rs/compare/paseto-v1-v0.1.0-rc.12...paseto-v1-v0.1.0-rc.13) - 2026-12-06
+
+### Fixed
+
+- carry across the full local token AES counter
+
+### Other
+
+- clarify token validation and PIE wrapping keys
+
 ## [0.1.0-rc.12](https://github.com/conradludgate/paseto-rs/compare/paseto-v1-v0.1.0-rc.11...paseto-v1-v0.1.0-rc.12) - 2026-12-05
 
 ### Other

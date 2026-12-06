@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.1.0-rc.3](https://github.com/conradludgate/paseto-rs/compare/paseto-v6-v0.1.0-rc.2...paseto-v6-v0.1.0-rc.3) - 2026-12-06
+
+### Other
+
+- clarify token validation and PIE wrapping keys
+- update PASERK terminology and release coverage
+- reference the merged PASERK specification
+
 ## [0.1.0-rc.2](https://github.com/conradludgate/paseto-rs/compare/paseto-v6-v0.1.0-rc.1...paseto-v6-v0.1.0-rc.2) - 2026-12-05
 
 ### Other
