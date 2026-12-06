@@ -6,29 +6,29 @@ use curve25519_dalek::EdwardsPoint;
 use digest::Mac;
 use hybrid_array::sizes::U32;
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion};
 use paseto_core::version::{PkePublic, PkeSecret, Public, Secret};
 
 use super::{LocalKey, PublicKey, SecretKey, V2};
 
-impl HasKey<PkePublic> for V2 {
+impl KeyBackend<PkePublic> for V2 {
     type Key = PublicKey;
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
-        <V2 as HasKey<Public>>::decode(bytes)
+        <V2 as KeyBackend<Public>>::decode(bytes)
     }
     fn encode(key: &PublicKey) -> Box<[u8]> {
-        <V2 as HasKey<Public>>::encode(key)
+        <V2 as KeyBackend<Public>>::encode(key)
     }
 }
 
-impl HasKey<PkeSecret> for V2 {
+impl KeyBackend<PkeSecret> for V2 {
     type Key = SecretKey;
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {
-        <V2 as HasKey<Secret>>::decode(bytes)
+        <V2 as KeyBackend<Secret>>::decode(bytes)
     }
     fn encode(key: &SecretKey) -> Box<[u8]> {
-        <V2 as HasKey<Secret>>::encode(key)
+        <V2 as KeyBackend<Secret>>::encode(key)
     }
 }
 

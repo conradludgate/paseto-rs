@@ -1,7 +1,7 @@
 //! Independent AWS-LC signatures and cross-verified deterministic signatures.
 //! Fixture provenance is recorded in vectors/pq-public.json.
 
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::version::{Public, SealingVersion, Secret};
 use serde::Deserialize;
 
@@ -44,24 +44,24 @@ fn check<V: SealingVersion<Public>>(
     let public_bytes = hex::decode(vector.public_key).unwrap();
     assert_eq!(seed.len(), 32);
     assert_eq!(public_bytes.len(), public_key_len);
-    let secret = <V as HasKey<Secret>>::decode(&seed).unwrap();
-    assert_eq!(<V as HasKey<Secret>>::encode(&secret).as_ref(), seed);
+    let secret = <V as KeyBackend<Secret>>::decode(&seed).unwrap();
+    assert_eq!(<V as KeyBackend<Secret>>::encode(&secret).as_ref(), seed);
     let public = V::unsealing_key(&secret);
     assert_eq!(
-        <V as HasKey<Public>>::encode(&public).as_ref(),
+        <V as KeyBackend<Public>>::encode(&public).as_ref(),
         public_bytes
     );
     // Verify with an imported public key, as a separate recipient would.
-    let public = <V as HasKey<Public>>::decode(&public_bytes).unwrap();
+    let public = <V as KeyBackend<Public>>::decode(&public_bytes).unwrap();
     let mut other_seed = seed.clone();
     other_seed[0] ^= 1;
-    let other_secret = <V as HasKey<Secret>>::decode(&other_seed).unwrap();
+    let other_secret = <V as KeyBackend<Secret>>::decode(&other_seed).unwrap();
     let other_public = V::unsealing_key(&other_secret);
     for invalid_len in [0, 31, 33, 64, 2560, 4896] {
-        assert!(<V as HasKey<Secret>>::decode(&vec![0; invalid_len]).is_err());
+        assert!(<V as KeyBackend<Secret>>::decode(&vec![0; invalid_len]).is_err());
     }
     for invalid_len in [0, 32, public_key_len - 1, public_key_len + 1] {
-        assert!(<V as HasKey<Public>>::decode(&vec![0; invalid_len]).is_err());
+        assert!(<V as KeyBackend<Public>>::decode(&vec![0; invalid_len]).is_err());
     }
 
     for case in vector.cases {

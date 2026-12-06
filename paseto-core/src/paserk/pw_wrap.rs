@@ -4,7 +4,7 @@ use core::fmt;
 use core::marker::PhantomData;
 
 use crate::PasetoError;
-use crate::key::{HasKey, Key, SealingKey};
+use crate::key::{Key, KeyBackend, SealingKey};
 use crate::version::Version;
 
 /// This PASETO implementation allows encrypting keys using a password
@@ -39,7 +39,7 @@ pub struct PasswordWrappedKey<V: PwWrapVersion, K: SealingKey> {
     _version: PhantomData<(V, K)>,
 }
 
-impl<V: PwWrapVersion + HasKey<K>, K: SealingKey> Key<V, K> {
+impl<V: PwWrapVersion + KeyBackend<K>, K: SealingKey> Key<V, K> {
     /// Encrypt the key using the password.
     pub fn password_wrap(self, pass: &[u8]) -> Result<PasswordWrappedKey<V, K>, PasetoError> {
         self.password_wrap_with_params(pass, &V::Params::default())
@@ -71,7 +71,7 @@ impl<V: PwWrapVersion, K: SealingKey> PasswordWrappedKey<V, K> {
     }
 }
 
-impl<V: PwWrapVersion + HasKey<K>, K: SealingKey> PasswordWrappedKey<V, K> {
+impl<V: PwWrapVersion + KeyBackend<K>, K: SealingKey> PasswordWrappedKey<V, K> {
     /// Decrypt the key using the password.
     pub fn unwrap(mut self, pass: &[u8]) -> Result<Key<V, K>, PasetoError> {
         V::pw_unwrap_key(K::PW_WRAP_HEADER, pass, &mut self.key_data)

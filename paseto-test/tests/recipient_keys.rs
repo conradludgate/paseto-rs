@@ -1,5 +1,5 @@
 use core::{fmt::Display, str::FromStr};
-use paseto_core::key::{HasKey, Key, KeyType, PaserkKeyFormat};
+use paseto_core::key::{Key, KeyBackend, KeyType, PaserkKeyFormat};
 use paseto_core::paserk::{IdVersion, KeyId, KeyText, PkeUnsealingVersion};
 use paseto_core::version::{PkePublic, PkeSecret, Public, Secret};
 use serde::{Deserialize, Serialize};
@@ -27,7 +27,7 @@ raw_only!(paseto_v6::core::V6);
 
 fn check_text<V, K, S>(key: Key<V, K>)
 where
-    V: IdVersion + HasKey<K> + PaserkKeyFormat<K> + HasKey<S> + PaserkKeyFormat<S>,
+    V: IdVersion + KeyBackend<K> + PaserkKeyFormat<K> + KeyBackend<S> + PaserkKeyFormat<S>,
     K: KeyType,
     S: KeyType,
 {
@@ -45,8 +45,8 @@ where
 fn check_recipient<V>()
 where
     V: PkeUnsealingVersion
-        + HasKey<Secret>
-        + HasKey<Public>
+        + KeyBackend<Secret>
+        + KeyBackend<Public>
         + IdVersion
         + PaserkKeyFormat<PkePublic>
         + PaserkKeyFormat<PkeSecret>,

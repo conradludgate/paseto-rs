@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use libtest_mimic::{Arguments, Failed, Trial};
-use paseto_core::key::{HasKey, Key, KeyType, PaserkKeyFormat};
+use paseto_core::key::{Key, KeyBackend, KeyType, PaserkKeyFormat};
 use paseto_core::paserk::KeyText;
 use paseto_core::version::{Local, Public, Secret, Version};
 use paseto_test::{Bool, TestFile, read_test};
@@ -28,9 +28,9 @@ fn main() {
 fn add_all_tests<V>(name: &str, tests: &mut Vec<Trial>)
 where
     V: Version
-        + HasKey<Local, Key: Send + 'static>
-        + HasKey<Public, Key: Send + 'static>
-        + HasKey<Secret, Key: Send + 'static>,
+        + KeyBackend<Local, Key: Send + 'static>
+        + KeyBackend<Public, Key: Send + 'static>
+        + KeyBackend<Secret, Key: Send + 'static>,
 {
     KeyTest::<V, Local>::add_tests(name, tests);
     KeyTest::<V, Secret>::add_tests(name, tests);
@@ -39,7 +39,7 @@ where
 
 #[derive(Deserialize)]
 #[serde(untagged, bound = "")]
-enum KeyTest<V: Version + HasKey<K>, K: KeyType> {
+enum KeyTest<V: Version + KeyBackend<K>, K: KeyType> {
     #[serde(rename_all = "kebab-case")]
     Success {
         #[expect(unused)]
@@ -68,7 +68,7 @@ enum KeyTest<V: Version + HasKey<K>, K: KeyType> {
     },
 }
 
-impl<V: HasKey<K> + PaserkKeyFormat<K>, K: KeyType> KeyTest<V, K>
+impl<V: KeyBackend<K> + PaserkKeyFormat<K>, K: KeyType> KeyTest<V, K>
 where
     V::Key: Send + 'static,
 {

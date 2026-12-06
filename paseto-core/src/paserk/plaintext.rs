@@ -3,7 +3,7 @@ use core::fmt;
 use core::marker::PhantomData;
 
 use crate::PasetoError;
-use crate::key::{HasKey, Key, KeyType, PaserkKeyFormat};
+use crate::key::{Key, KeyBackend, KeyType, PaserkKeyFormat};
 use crate::version::Version;
 
 /// Raw key bytes, with PASERK text encoding for version and role pairs that
@@ -16,7 +16,7 @@ pub struct KeyText<V: Version, K: KeyType> {
     _key: PhantomData<(V, K)>,
 }
 
-impl<V: HasKey<K>, K: KeyType> Key<V, K> {
+impl<V: KeyBackend<K>, K: KeyType> Key<V, K> {
     /// Expose the key data such that it can be serialized.
     ///
     /// Be advised that serializing key data can be dangerous. Make sure
@@ -70,7 +70,7 @@ impl<V: Version, K: KeyType> core::hash::Hash for KeyText<V, K> {
     }
 }
 
-impl<V: HasKey<K>, K: KeyType> TryFrom<KeyText<V, K>> for Key<V, K> {
+impl<V: KeyBackend<K>, K: KeyType> TryFrom<KeyText<V, K>> for Key<V, K> {
     type Error = PasetoError;
     fn try_from(value: KeyText<V, K>) -> Result<Key<V, K>, PasetoError> {
         V::decode(&value.data).map(Key)

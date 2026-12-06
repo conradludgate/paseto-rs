@@ -2,7 +2,7 @@
 use aws_lc_rs::signature::{KeyPair, ML_DSA_87_SIGNING, PqdsaKeyPair};
 use aws_lc_rs::signature::{ML_DSA_87, ParsedPublicKey};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::pre_auth_encode;
 use paseto_core::version::{Public, UnsealingVersion};
 
@@ -13,7 +13,7 @@ use super::{PublicKey, V5};
 const PUBLIC_KEY_SIZE: usize = 2592;
 const SIGNATURE_SIZE: usize = 4627;
 
-impl HasKey<Public> for V5 {
+impl KeyBackend<Public> for V5 {
     type Key = PublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
@@ -31,7 +31,7 @@ impl HasKey<Public> for V5 {
 }
 
 #[cfg(feature = "signing")]
-impl HasKey<paseto_core::version::Secret> for V5 {
+impl KeyBackend<paseto_core::version::Secret> for V5 {
     type Key = SecretKey;
 
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {
@@ -49,7 +49,7 @@ impl HasKey<paseto_core::version::Secret> for V5 {
 #[cfg(feature = "signing")]
 impl paseto_core::version::SealingVersion<Public> for V5 {
     fn unsealing_key(key: &SecretKey) -> PublicKey {
-        <Self as HasKey<Public>>::decode(key.keypair.public_key().as_ref())
+        <Self as KeyBackend<Public>>::decode(key.keypair.public_key().as_ref())
             .expect("AWS-LC generated a valid ML-DSA-87 public key")
     }
 

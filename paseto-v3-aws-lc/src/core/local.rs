@@ -5,7 +5,7 @@ use aws_lc_rs::hmac::{self, HMAC_SHA384};
 use aws_lc_rs::iv::FixedLength;
 use aws_lc_rs::rand::{SecureRandom, SystemRandom};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::Local;
 
@@ -21,7 +21,7 @@ impl LocalKey {
     }
 }
 
-impl HasKey<Local> for V3 {
+impl KeyBackend<Local> for V3 {
     type Key = LocalKey;
 
     fn decode(bytes: &[u8]) -> Result<LocalKey, PasetoError> {

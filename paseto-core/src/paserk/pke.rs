@@ -2,12 +2,12 @@ use alloc::boxed::Box;
 use core::fmt;
 use core::marker::PhantomData;
 
-use crate::key::{HasKey, Key, KeyInner};
+use crate::key::{Key, KeyBackend, KeyInner};
 use crate::version::{Local, PkePublic, PkeSecret, Version};
 use crate::{LocalKey, PasetoError};
 
 /// This PASETO implementation allows encrypting keys using a [`PublicKey`](crate::PublicKey)
-pub trait PkeSealingVersion: Version + HasKey<Local> + HasKey<PkePublic> {
+pub trait PkeSealingVersion: Version + KeyBackend<Local> + KeyBackend<PkePublic> {
     /// Seal the key using the public key
     fn seal_key(
         sealing_key: &KeyInner<Self, PkePublic>,
@@ -18,7 +18,7 @@ pub trait PkeSealingVersion: Version + HasKey<Local> + HasKey<PkePublic> {
 /// This PASETO implementation allows decrypting keys using a [`PkeSecretKey`](crate::PkeSecretKey),
 /// and generating new PKE keypairs.
 pub trait PkeUnsealingVersion:
-    Version + HasKey<Local> + HasKey<PkeSecret> + HasKey<PkePublic>
+    Version + KeyBackend<Local> + KeyBackend<PkeSecret> + KeyBackend<PkePublic>
 {
     /// Generate a random PKE secret key.
     fn random_pke_secret_key() -> Result<KeyInner<Self, PkeSecret>, PasetoError>;

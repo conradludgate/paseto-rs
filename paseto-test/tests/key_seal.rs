@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use libtest_mimic::{Arguments, Failed, Trial};
 use paseto_core::LocalKey;
-use paseto_core::key::{HasKey, Key};
+use paseto_core::key::{Key, KeyBackend};
 use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion, SealedKey};
 use paseto_core::version::{Local, PkePublic, PkeSecret};
 use paseto_test::{Bool, TestFile, eq_keys, read_test};
@@ -58,9 +58,9 @@ enum SealTest<V: PkeUnsealingVersion + PkeSealingVersion> {
 
 impl<V: PkeUnsealingVersion + PkeSealingVersion> SealTest<V>
 where
-    <V as HasKey<Local>>::Key: Send,
-    <V as HasKey<PkePublic>>::Key: Send,
-    <V as HasKey<PkeSecret>>::Key: Send,
+    <V as KeyBackend<Local>>::Key: Send,
+    <V as KeyBackend<PkePublic>>::Key: Send,
+    <V as KeyBackend<PkeSecret>>::Key: Send,
 {
     fn add_tests(
         name: &str,
@@ -126,7 +126,7 @@ where
     }
 }
 
-fn decode_key<V: HasKey<PkeSecret>>(input: String) -> Result<Key<V, PkeSecret>, Failed> {
+fn decode_key<V: KeyBackend<PkeSecret>>(input: String) -> Result<Key<V, PkeSecret>, Failed> {
     Ok(paseto_test::deserialize_key(serde_json::Value::String(
         input,
     ))?)

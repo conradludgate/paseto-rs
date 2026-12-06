@@ -1,5 +1,5 @@
 use libtest_mimic::{Arguments, Failed, Trial};
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::validation::NoValidation;
 use paseto_core::version::{Local, Public, SealingVersion, Secret, UnsealingVersion};
 use paseto_core::{
@@ -43,9 +43,9 @@ struct PasetoTest<V: SealingVersion<Local> + SealingVersion<Public>> {
 impl<V> PasetoTest<V>
 where
     V: SealingVersion<Local> + SealingVersion<Public>,
-    V: HasKey<Local, Key: Send>,
-    V: HasKey<Public, Key: Send>,
-    V: HasKey<Secret, Key: Send>,
+    V: KeyBackend<Local, Key: Send>,
+    V: KeyBackend<Public, Key: Send>,
+    V: KeyBackend<Secret, Key: Send>,
     <V as UnsealingVersion<Local>>::Nonce: for<'a> TryFrom<&'a [u8]>,
 {
     fn add_tests(backend: &'static str, tests: &mut Vec<Trial>) {

@@ -3,7 +3,7 @@ use alloc::boxed::Box;
 use alloc::vec::Vec;
 
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::Public;
 use rsa::pss::Signature;
@@ -13,7 +13,7 @@ use rsa::traits::PublicKeyParts;
 use super::SecretKey;
 use super::{PublicKey, V1};
 
-impl HasKey<Public> for V1 {
+impl KeyBackend<Public> for V1 {
     type Key = PublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
@@ -44,7 +44,7 @@ impl HasKey<Public> for V1 {
 }
 
 #[cfg(feature = "signing")]
-impl HasKey<paseto_core::version::Secret> for V1 {
+impl KeyBackend<paseto_core::version::Secret> for V1 {
     type Key = SecretKey;
 
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {

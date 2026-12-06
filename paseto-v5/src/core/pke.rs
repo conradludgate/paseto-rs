@@ -8,7 +8,7 @@ use hmac::Mac;
 use hybrid_array::sizes::U32;
 use ml_kem::{Decapsulate, Encapsulate, Generate, KeyExport, TryKeyInit};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::paserk::{PkeSealingVersion, PkeUnsealingVersion};
 use paseto_core::version::{PkePublic, PkeSecret};
 use sha2::Digest;
@@ -22,7 +22,7 @@ const TAG_SIZE: usize = 48;
 
 type Cipher = ctr::Ctr128BE<aes::Aes256>;
 
-impl HasKey<PkePublic> for V5 {
+impl KeyBackend<PkePublic> for V5 {
     type Key = PkePublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PkePublicKey, PasetoError> {
@@ -39,7 +39,7 @@ impl HasKey<PkePublic> for V5 {
     }
 }
 
-impl HasKey<PkeSecret> for V5 {
+impl KeyBackend<PkeSecret> for V5 {
     type Key = PkeSecretKey;
 
     fn decode(bytes: &[u8]) -> Result<PkeSecretKey, PasetoError> {

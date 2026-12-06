@@ -8,12 +8,12 @@ use crate::sealed::Sealed;
 use crate::version::{Local, PkePublic, PkeSecret, Public, SealingVersion, Secret, Version};
 use crate::{LocalKey, PasetoError, PublicKey, SecretKey};
 
-pub(crate) type KeyInner<V, K> = <V as HasKey<K>>::Key;
+pub(crate) type KeyInner<V, K> = <V as KeyBackend<K>>::Key;
 
 /// Generic key type.
-pub struct Key<V: HasKey<K>, K: KeyType>(pub(crate) KeyInner<V, K>);
+pub struct Key<V: KeyBackend<K>, K: KeyType>(pub(crate) KeyInner<V, K>);
 
-impl<V: HasKey<K>, K: KeyType> Clone for Key<V, K>
+impl<V: KeyBackend<K>, K: KeyType> Clone for Key<V, K>
 where
     KeyInner<V, K>: Clone,
 {
@@ -47,29 +47,28 @@ impl<V: SealingVersion<Local>> From<[u8; 32]> for LocalKey<V> {
     }
 }
 
-impl<V: HasKey<Public>> fmt::Display for PublicKey<V> {
+impl<V: KeyBackend<Public>> fmt::Display for PublicKey<V> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.expose_key().fmt(f)
     }
 }
 
-impl<V: HasKey<K> + PaserkKeyFormat<K>, K: KeyType> core::str::FromStr for Key<V, K> {
+impl<V: KeyBackend<K> + PaserkKeyFormat<K>, K: KeyType> core::str::FromStr for Key<V, K> {
     type Err = PasetoError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         KeyText::<V, K>::from_str(s).and_then(|k| k.try_into())
     }
 }
 
-impl<V: IdVersion + HasKey<K> + PaserkKeyFormat<K>, K: KeyType> Key<V, K> {
+impl<V: IdVersion + KeyBackend<K> + PaserkKeyFormat<K>, K: KeyType> Key<V, K> {
     /// Generate the ID of this key
     pub fn id(&self) -> KeyId<V, K> {
         KeyId::from(&self.expose_key())
     }
 }
 
-/// Declares that this PASETO implementation supports the given key type,
-/// as well as how to encode/decode the key.
-pub trait HasKey<K>: Version {
+/// Provides the operational key type for role `K` and its raw byte encoding.
+pub trait KeyBackend<K>: Version {
     type Key;
 
     /// Encode the key into bytes.
@@ -140,7 +139,7 @@ impl KeyType for PkePublic {
 }
 
 #[cfg(feature = "zeroize")]
-impl<V: HasKey<K>, K: KeyType> zeroize::Zeroize for Key<V, K>
+impl<V: KeyBackend<K>, K: KeyType> zeroize::Zeroize for Key<V, K>
 where
     KeyInner<V, K>: zeroize::Zeroize,
 {
@@ -150,7 +149,7 @@ where
 }
 
 #[cfg(feature = "zeroize")]
-impl<V: HasKey<K>, K: KeyType> zeroize::ZeroizeOnDrop for Key<V, K> where
+impl<V: KeyBackend<K>, K: KeyType> zeroize::ZeroizeOnDrop for Key<V, K> where
     KeyInner<V, K>: zeroize::ZeroizeOnDrop
 {
 }

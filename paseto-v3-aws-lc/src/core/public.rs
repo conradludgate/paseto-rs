@@ -1,14 +1,14 @@
 use aws_lc_rs::digest::{self, Digest, SHA384};
 use aws_lc_rs::rand::{SecureRandom, SystemRandom};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::{Public, Secret};
 
 use super::{PublicKey, SecretKey, V3};
 use crate::lc::{SigningKey, VerifyingKey};
 
-impl HasKey<Public> for V3 {
+impl KeyBackend<Public> for V3 {
     type Key = PublicKey;
 
     fn decode(bytes: &[u8]) -> Result<PublicKey, PasetoError> {
@@ -20,7 +20,7 @@ impl HasKey<Public> for V3 {
     }
 }
 
-impl HasKey<Secret> for V3 {
+impl KeyBackend<Secret> for V3 {
     type Key = SecretKey;
 
     fn decode(bytes: &[u8]) -> Result<SecretKey, PasetoError> {

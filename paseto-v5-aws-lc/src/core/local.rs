@@ -6,7 +6,7 @@ use aws_lc_rs::iv::FixedLength;
 #[cfg(feature = "encrypting")]
 use aws_lc_rs::rand::{SecureRandom, SystemRandom};
 use paseto_core::PasetoError;
-use paseto_core::key::HasKey;
+use paseto_core::key::KeyBackend;
 use paseto_core::pae::{WriteBytes, pre_auth_encode};
 use paseto_core::version::Local;
 
@@ -22,7 +22,7 @@ impl LocalKey {
     }
 }
 
-impl HasKey<Local> for V5 {
+impl KeyBackend<Local> for V5 {
     type Key = LocalKey;
 
     fn decode(bytes: &[u8]) -> Result<LocalKey, PasetoError> {

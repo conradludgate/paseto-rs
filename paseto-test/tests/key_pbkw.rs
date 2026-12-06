@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use libtest_mimic::{Arguments, Failed, Trial};
-use paseto_core::key::{HasKey, Key, SealingKey};
+use paseto_core::key::{Key, KeyBackend, SealingKey};
 use paseto_core::paserk::{PasswordWrappedKey, PwWrapVersion};
 use paseto_core::version::{Local, Secret};
 use paseto_test::{Bool, TestFile, eq_keys, read_test};
@@ -27,7 +27,9 @@ fn main() {
 
 fn add_all_tests<V>(name: &str, tests: &mut Vec<Trial>)
 where
-    V: PwWrapVersion + HasKey<Local, Key: Send + 'static> + HasKey<Secret, Key: Send + 'static>,
+    V: PwWrapVersion
+        + KeyBackend<Local, Key: Send + 'static>
+        + KeyBackend<Secret, Key: Send + 'static>,
 {
     PbkwTest::<V, Local>::add_tests(name, tests);
     PbkwTest::<V, Secret>::add_tests(name, tests);
@@ -35,7 +37,7 @@ where
 
 #[derive(Deserialize)]
 #[serde(untagged, bound = "")]
-enum PbkwTest<V: PwWrapVersion + HasKey<K>, K: SealingKey> {
+enum PbkwTest<V: PwWrapVersion + KeyBackend<K>, K: SealingKey> {
     #[serde(rename_all = "kebab-case")]
     Success {
         #[expect(unused)]
@@ -55,7 +57,7 @@ enum PbkwTest<V: PwWrapVersion + HasKey<K>, K: SealingKey> {
     },
 }
 
-impl<V: PwWrapVersion + HasKey<K>, K: SealingKey> PbkwTest<V, K>
+impl<V: PwWrapVersion + KeyBackend<K>, K: SealingKey> PbkwTest<V, K>
 where
     V::Key: Send,
 {
